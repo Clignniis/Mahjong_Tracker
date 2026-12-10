@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b10">
+<title>立直麻将记分器</title>
+<style>
+:root{color-scheme:dark;--bg:#080b10;--panel:#151d29;--line:#344256;--text:#f4f7fb;--muted:#9eacbd;--accent:#36bdf5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:620px;margin:auto;min-height:100vh;padding:12px;display:flex;flex-direction:column;gap:10px}
+header,.toolbar,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:17px;margin:0;letter-spacing:.04em}button,select,input{font:inherit;color:var(--text);background:#202b3a;border:1px solid #3b4b60;border-radius:10px;padding:9px 11px}
+button{cursor:pointer}button:active{transform:scale(.98)}.small{font-size:12px;color:var(--muted)}.toolbar{font-size:13px;color:#c5d0de}
+.board{width:min(94vw,560px);height:min(94vw,560px);max-height:58vh;min-height:300px;align-self:center;position:relative;margin:auto 0;overflow:hidden;border-radius:14px;background:#111a26;border:1px solid #2b394b}
+.seat{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;background:linear-gradient(145deg,#1a2737,#111a26);border:0;color:white;padding:6px;touch-action:pan-y}
+.seat .wind{font-size:clamp(25px,7vw,39px);font-weight:750;line-height:1.05}.seat .name{font-size:12px;color:#b6c3d2}.seat .score{font-size:clamp(17px,4.5vw,24px);font-weight:700;font-variant-numeric:tabular-nums}
+.seat .status{font-size:11px;color:#8edcff;min-height:14px}
+.top{left:0;top:0;width:100%;height:30%;clip-path:polygon(0 0,100% 0,70% 100%,30% 100%);padding-bottom:13px}
+.bottom{left:0;bottom:0;width:100%;height:30%;clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);padding-top:13px}
+.left{left:0;top:0;width:30%;height:100%;clip-path:polygon(0 0,100% 30%,100% 70%,0 100%);padding-right:10px}
+.right{right:0;top:0;width:30%;height:100%;clip-path:polygon(0 30%,100% 0,100% 100%,0 70%);padding-left:10px}
+.center{position:absolute;left:30%;top:30%;width:40%;height:40%;background:#26364a;border:2px solid #53677f;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;padding:5px;z-index:2}
+.center strong{font-size:clamp(22px,6vw,34px)}.center span{font-size:11px;color:#d1dbe7}
+.seat.riichi{background:linear-gradient(135deg,#193d5a,#3d2d68,#1c584e);outline:2px solid #66d5ff;outline-offset:-3px}
+.seat.selected{background:linear-gradient(135deg,#66451e,#9b6729);outline:3px solid #ffd27a;outline-offset:-4px}
+.seat:focus-visible{outline:3px solid white}
+.actions{display:grid;grid-template-columns:repeat(4,1fr)}.actions button{padding:13px 4px;font-weight:650}
+.secondary{display:grid;grid-template-columns:1fr 1fr;gap:8px}.secondary button{background:#121a25}
+.panel{background:#111923;border:1px solid #293748;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.panel h2{font-size:15px;margin:0}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5}
+input{min-width:0;width:100%}
+dialog{background:#121b27;color:var(--text);border:1px solid #41536a;border-radius:16px;max-width:min(92vw,420px);width:100%}dialog::backdrop{background:#000a}
+@media(min-width:600px){.app{padding:20px}.board{max-height:560px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>RIICHI · 立直麻将记分器</h1><button id="newGame">新对局</button></header>
+<div class="toolbar"><span id="modeLabel">四麻 · 雀魂规则原型</span><span id="roundLabel">东一局 · 0本场</span></div>
+<div class="toolbar"><span id="potLabel">供托：0点</span><span class="small">点按自家风位立直 · 长按看点差</span></div>
+<div class="board" id="board" aria-label="麻将风盘">
+  <button class="seat top" data-seat="0"><span class="wind"></span><span class="name"></span><span class="score"></span><span class="status"></span></button>
+  <button class="seat right" data-seat="1"><span class="wind"></span><span class="name"></span><span class="score"></span><span class="status"></span></button>
+  <button class="seat bottom" data-seat="2"><span class="wind"></span><span class="name"></span><span class="score"></span><span class="status"></span></button>
+  <button class="seat left" data-seat="3"><span class="wind"></span><span class="name"></span><span class="score"></span><span class="status"></span></button>
+  <div class="center"><strong id="centerRound">东一局</strong><span id="dealerLabel">庄家：东</span><span id="honbaLabel">0本场</span><span id="centerPot">供托 0</span></div>
+</div>
+<div class="secondary"><button id="undo">↶ 撤销上一步</button><button id="force">强制结束对局</button></div>
+<div class="actions"><button data-action="ron">荣和</button><button data-action="tsumo">自摸</button><button data-action="draw">流局</button><button data-action="chombo">诈和</button></div>
+<div class="panel" id="message"><h2>对局操作</h2><div class="hint" id="hint">点击自己的风位可以立直；长按自己的风位查看与其他家的点差。结算功能将在后续版本接入完整规则引擎。</div></div>
+</div>
+<dialog id="setup">
+<form method="dialog" class="panel">
+<h2>新对局设置</h2>
+<label>模式<select id="mode"><option value="4">四麻</option><option value="3">三麻</option></select></label>
+<label>玩家名称（用逗号分隔，三麻填写三位）<input id="names" value="玩家A,玩家B,玩家C,玩家D"></label>
+<label>风位分配<select id="seatMode"><option value="random">随机风位并随机起庄</option><option value="fixed">指定风位（按输入顺序东南西北）</option></select></label>
+<div class="row"><button value="cancel">取消</button><button id="start" value="default">开始对局</button></div>
+<p class="hint">当前为交互原型：分数与立直状态可测试；番符结算、流局罚符、PT等规则引擎将在后续迭代加入。</p>
+</form>
+</dialog>
+<script>
+const winds=['东','南','西','北'];let state,history=[],pressTimer=null,longDone=false;
+function fresh(mode=4,names=['玩家A','玩家B','玩家C','玩家D'],random=true){
+ let active=mode===3?['东','南','西']:winds.slice();
+ if(random){for(let i=active.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[active[i],active[j]]=[active[j],active[i]];}}
+ let dealer=Math.floor(Math.random()*mode);
+ return {mode,names:names.slice(0,mode),winds:active,scores:Array(mode).fill( mode===4?25000:35000),riichi:Array(mode).fill(false),dealer,honba:0,pot:0,round:0,me:0,showDiff:false};
+}
+function save(){history.push(JSON.stringify(state));if(history.length>80)history.shift();}
+function render(){
+ document.getElementById('modeLabel').textContent=(state.mode===4?'四麻':'三麻')+' · 雀魂规则原型';
+ const roundWind=['东','南','西'][Math.floor(state.round/state.mode)]||'西';
+ const hand=state.round%state.mode+1;
+ document.getElementById('roundLabel').textContent=roundWind+hand+'局 · '+state.honba+'本场';
+ document.getElementById('potLabel').textContent='供托：'+state.pot.toLocaleString()+'点';
+ document.getElementById('centerRound').textContent=roundWind+hand+'局';
+ document.getElementById('dealerLabel').textContent='庄家：'+state.winds[state.dealer];
+ document.getElementById('honbaLabel').textContent=state.honba+'本场';
+ document.getElementById('centerPot').textContent='供托 '+state.pot.toLocaleString();
+ const seats=[...document.querySelectorAll('.seat')];
+ seats.forEach((el,i)=>{
+  const active=i<state.mode;el.classList.toggle('hidden',!active);
+  if(!active)return;
+  const playerWind=state.winds[i];
+  el.querySelector('.wind').textContent=playerWind;
+  el.querySelector('.name').textContent=state.names[i];
+  const score=state.scores[i];
+  el.querySelector('.score').textContent=state.showDiff?(score-state.scores[state.me]>=0?'+':'')+(score-state.scores[state.me]).toLocaleString():score.toLocaleString();
+  el.querySelector('.status').textContent=state.riichi[i]?'立直':'';
+  el.classList.toggle('riichi',state.riichi[i]);
+  el.classList.toggle('selected',i===state.me);
+ });
+}
+function hint(t){document.getElementById('hint').textContent=t;}
+function toggleRiichi(i){if(i!==state.me){hint('目前原型只允许当前操作玩家（高亮位置）宣告立直。');return;}save();state.riichi[i]=!state.riichi[i];if(state.riichi[i]){if(state.scores[i]>=1000){state.scores[i]-=1000;state.pot+=1000;}else{state.riichi[i]=false;history.pop();hint('点数不足1000，无法立直。');return;}}else{state.scores[i]+=1000;state.pot-=1000;}render();hint(state.riichi[i]?'已立直。再次点击自己的风位可取消（原型中退还立直棒）。':'已取消立直。');}
+document.querySelectorAll('.seat').forEach(el=>{
+ const i=Number(el.dataset.seat);
+ el.addEventListener('pointerdown',()=>{longDone=false;pressTimer=setTimeout(()=>{longDone=true;if(i===state.me){state.showDiff=true;render();hint('正在显示各家相对你的点差；松开恢复。');}},380);});
+ el.addEventListener('pointerup',()=>{clearTimeout(pressTimer);if(state.showDiff){state.showDiff=false;render();}});
+ el.addEventListener('pointerleave',()=>{clearTimeout(pressTimer);if(state.showDiff){state.showDiff=false;render();}});
+ el.addEventListener('click',()=>{if(longDone){longDone=false;return;}toggleRiichi(i);});
+});
+document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>hint(({ron:'荣和流程将在下一阶段接入：先选放铳家，再选一名或多名和牌家。',tsumo:'自摸流程将在下一阶段接入：选择和牌者并录入番符。',draw:'流局流程将在下一阶段接入：处理听牌罚符、庄家连庄与本场。',chombo:'诈和流程将在下一阶段接入：先选择诈和者，再选择处罚方式。'})[b.dataset.action]));
+document.getElementById('undo').onclick=()=>{if(!history.length){hint('没有可撤销的操作。');return;}state=JSON.parse(history.pop());render();hint('已撤销上一步。');};
+document.getElementById('force').onclick=()=>{if(confirm('确定强制结束本局对局？当前原型不会自动计算最终PT。'))hint('已请求强制结束。终局结算界面将在后续版本接入。');};
+document.getElementById('newGame').onclick=()=>document.getElementById('setup').showModal();
+document.getElementById('start').onclick=(e)=>{e.preventDefault();const mode=Number(document.getElementById('mode').value);const names=document.getElementById('names').value.split(/[，,]/).map(x=>x.trim()).filter(Boolean);if(names.length<mode){alert('请填写'+mode+'位玩家名称');return;}history=[];state=fresh(mode,names,document.getElementById('seatMode').value==='random');document.getElementById('setup').close();render();hint('新对局已开始。当前高亮位置为本机操作玩家；点击该风位立直。');};
+state=fresh();render();setTimeout(()=>document.getElementById('setup').showModal(),250);
+</script>
+</body></html>
