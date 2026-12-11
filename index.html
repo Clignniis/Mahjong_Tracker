@@ -7,7 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="manifest" href='data:application/manifest+json,{"name":"立直麻将风盘记分器","short_name":"麻将风盘","start_url":".","display":"standalone","background_color":"#000000","theme_color":"#000000","orientation":"portrait"}'>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
 <title>立直麻将风盘记分器</title>
 <style>
 :root{
@@ -2003,6 +2004,9 @@ function escapeHtml(str) {
 }
 
 showView('view-home');
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 })();
 </script>
 </body>
