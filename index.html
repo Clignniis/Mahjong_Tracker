@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href='data:application/manifest+json,{"name":"立直麻将风盘记分器","short_name":"麻将风盘","start_url":".","display":"standalone","background_color":"#000000","theme_color":"#000000","orientation":"portrait"}'>
 <title>立直麻将风盘记分器</title>
 <style>
 :root{
@@ -279,14 +283,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 /* Frosted Glass Overlay & Modals */
 .overlay{
   position:fixed;inset:0;z-index:30;
-  background:rgba(0,0,0,.64);
+  background:rgba(0,0,0,.68);
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);
-  display:flex;align-items:flex-end;justify-content:center;
-  padding:12px;
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;
   animation:fadeIn .16s ease;
 }
-@media(min-width:520px){.overlay{align-items:center}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
 .sheet{
