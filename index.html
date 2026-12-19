@@ -11,88 +11,129 @@
 <link rel="apple-touch-icon" href="./icon.png">
 <title>立直麻将风盘记分器</title>
 <style>
+
+
 :root{
   color-scheme:dark;
   --bg:#000000;
-  --surface:#10131a;
-  --surface-2:#181d27;
-  --line:#272d3b;
-  --text:#f8fafc;
-  --muted:#9aa0a6;
+  --surface:#13161d;
+  --surface-2:#1c212b;
+  --surface-3:#262d3b;
+  --line:#2c3444;
+  --text:#f5f7fa;
+  --muted:#a0a7b4;
   --g-blue:#4285F4;
   --g-red:#EA4335;
   --g-yellow:#FBBC05;
   --g-green:#34A853;
+  --md-ease:cubic-bezier(0.2, 0, 0, 1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Google Sans",-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;height:100dvh;overflow-x:hidden}
-input,select,textarea{user-select:text}
+html,body{
+  margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:"Google Sans","Product Sans",-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+  height:100dvh;overflow-x:hidden;font-size:16px;
+}
+input,textarea{user-select:text}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 .hidden{display:none!important}
 
-/* Views */
-.view{height:100dvh;display:flex;flex-direction:column;max-width:540px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+/* Fast, crisp fade-in / fade-out transitions */
+@keyframes viewEnter{from{opacity:0}to{opacity:1}}
+@keyframes modalPop{from{opacity:0}to{opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes centerPress{
+  0%{transform:scale(1)}
+  100%{transform:scale(0.94);border-color:var(--g-blue)}
+}
 
-/* Home View - Google Material Dark */
-.home{justify-content:center;padding:24px 20px;gap:20px;height:auto;min-height:100dvh}
+/* Views */
+.view{
+  height:100dvh;display:flex;flex-direction:column;
+  max-width:560px;margin:0 auto;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+.view.entering{animation:viewEnter .16s ease both}
+
+/* Home View */
+.home{justify-content:center;padding:28px 20px;gap:22px;height:auto;min-height:100dvh}
 .brand{text-align:center;margin-bottom:6px}
-.google-dots{display:inline-flex;gap:7px;margin-bottom:12px}
-.google-dots span{width:9px;height:9px;border-radius:50%}
-.brand h1{margin:0;font-size:28px;font-weight:800;letter-spacing:.03em}
-.brand p{margin:8px 0 0;color:var(--muted);font-size:14px}
+.brand-mark{
+  width:52px;height:52px;margin:0 auto 14px;border-radius:16px;
+  display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:6px;
+  background:var(--surface);border:1px solid var(--line);
+}
+.brand-mark span{border-radius:6px;display:block}
+.brand h1{margin:0;font-size:32px;font-weight:900;letter-spacing:.02em;color:#fff}
+.brand p{margin:8px 0 0;color:var(--muted);font-size:15px}
 
 .mode-list{display:flex;flex-direction:column;gap:14px}
 .mode-row{display:flex;align-items:stretch;gap:10px}
-.mode-btn{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px 18px;text-align:left;display:flex;align-items:center;justify-content:space-between;transition:transform .12s,background .15s}
-.mode-btn:active{transform:scale(.98);background:var(--surface-2)}
-.mode-btn .m-title{font-size:22px;font-weight:800;display:block}
-.mode-btn .m-sub{font-size:13px;color:var(--muted);margin-top:4px;display:block}
-.mode-btn .m-arrow{font-size:22px;color:#8ab4f8;font-weight:700}
-.gear-btn{width:68px;background:var(--surface);border:1px solid var(--line);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:12px;transition:transform .12s,background .15s}
-.gear-btn:active{transform:scale(.96);background:var(--surface-2);color:var(--text)}
-.gear-btn svg{width:22px;height:22px}
+.mode-btn{
+  flex:1;background:var(--surface);border:1px solid var(--line);border-radius:26px;
+  padding:24px 20px;text-align:left;display:flex;align-items:center;justify-content:space-between;
+  transition:transform .12s var(--md-ease),background .15s,border-color .15s;
+}
+.mode-btn:active{transform:scale(.97);background:var(--surface-2);border-color:#3e495e}
+.mode-btn .m-title{font-size:26px;font-weight:900;display:block;letter-spacing:.02em}
+.mode-btn .m-sub{font-size:14px;color:var(--muted);margin-top:6px;display:block;line-height:1.35}
+.mode-btn .m-arrow{font-size:26px;color:#8ab4f8;font-weight:800;white-space:nowrap}
+.gear-btn{
+  width:78px;background:var(--surface);border:1px solid var(--line);border-radius:26px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  color:var(--muted);font-size:14px;font-weight:700;
+  transition:transform .12s var(--md-ease),background .15s;
+}
+.gear-btn:active{transform:scale(.95);background:var(--surface-2);color:var(--text)}
+.gear-btn svg{width:26px;height:26px}
 
-.resume-btn{background:linear-gradient(135deg,#172b4d,#0f1829);border:1px solid #2b548f;border-radius:20px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;color:#d2e3fc;font-weight:700;font-size:15px}
-.resume-btn span.sub{font-size:12px;font-weight:500;color:#8ab4f8}
+.resume-btn{
+  background:linear-gradient(135deg,#182c4e,#101726);border:1px solid #3562a8;
+  border-radius:24px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;
+  color:#d2e3fc;font-weight:800;font-size:19px;
+  transition:transform .12s var(--md-ease);
+}
+.resume-btn:active{transform:scale(.97)}
+.resume-btn span.sub{font-size:14px;font-weight:600;color:#8ab4f8;display:block;margin-top:3px}
 
 .history-entry-btn{
-  background:var(--surface);border:1px solid var(--line);border-radius:18px;
-  padding:15px 18px;display:flex;align-items:center;justify-content:space-between;
-  color:#e8eaed;font-size:15px;font-weight:700;
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  padding:18px 20px;display:flex;align-items:center;justify-content:space-between;
+  color:#e8eaed;font-size:18px;font-weight:800;
+  transition:transform .12s var(--md-ease),background .15s;
 }
-.history-entry-btn:active{background:var(--surface-2)}
-.history-entry-btn span.sub{font-size:12px;color:var(--muted);font-weight:500}
+.history-entry-btn:active{transform:scale(.98);background:var(--surface-2)}
+.history-entry-btn span.sub{font-size:15px;color:var(--muted);font-weight:700}
 
 /* Table View */
-.table-view{justify-content:space-between;background:#000;padding-bottom:max(10px,env(safe-area-inset-bottom));overflow:hidden}
+.table-view{justify-content:space-between;background:#000;padding-bottom:max(12px,env(safe-area-inset-bottom));overflow:hidden}
 .top-area{padding:10px 14px 4px;display:flex;flex-direction:column;gap:6px;flex-shrink:0}
 .top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.icon-pill{background:#12151c;border:1px solid #272d3b;border-radius:999px;padding:8px 15px;font-size:13px;color:#e8eaed;font-weight:600}
-.icon-pill:active{background:#1d222d}
-.round-banner{font-size:24px;font-weight:800;letter-spacing:.04em;text-align:center;color:#fff}
-.prompt-banner{height:40px;text-align:center;font-size:15px;font-weight:700;color:#8ab4f8;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;line-height:1.25}
-.prompt-banner.alert{color:var(--g-yellow);font-size:16px}
+.icon-pill{
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;
+  padding:10px 18px;font-size:16px;color:#f1f3f4;font-weight:700;min-height:46px;
+  display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
+  transition:background .15s,transform .1s;
+}
+.icon-pill:active{background:var(--surface-2);transform:scale(.95)}
+.round-banner{font-size:clamp(24px,6.4vw,30px);font-weight:900;letter-spacing:.03em;text-align:center;color:#fff;white-space:nowrap}
+.prompt-banner{
+  min-height:40px;text-align:center;font-size:clamp(15px,4vw,17px);font-weight:700;color:#8ab4f8;
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px;line-height:1.25;
+}
+.prompt-banner.alert{color:var(--g-yellow);font-size:clamp(16px,4.2vw,18px)}
 
 /* Full-width Square Board */
 .board-wrap{width:100%;display:flex;justify-content:center;align-items:center;position:relative;flex:1;min-height:0}
 .board{
-  width:min(100vw,480px);
-  height:min(100vw,480px);
-  max-height:100%;
-  aspect-ratio:1/1;
-  position:relative;
-  background:#000;
-  overflow:hidden;
-  touch-action:none;
+  width:min(100vw,500px);height:min(100vw,500px);max-height:100%;
+  aspect-ratio:1/1;position:relative;background:#000;overflow:hidden;touch-action:none;
 }
 
 /* Rounded Trapezoid Seats */
 .seat{
-  position:absolute;
-  inset:0;
-  background:#000;
-  z-index:1;
-  transition:background .25s,filter .18s;
+  position:absolute;inset:0;background:#0b0e13;z-index:1;
+  transition:background .22s var(--md-ease),filter .16s,opacity .2s;
 }
 .seat-top{clip-path:url(#clip-seat-top);-webkit-clip-path:url(#clip-seat-top)}
 .seat-right{clip-path:url(#clip-seat-right);-webkit-clip-path:url(#clip-seat-right)}
@@ -100,291 +141,385 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .seat-left{clip-path:url(#clip-seat-left);-webkit-clip-path:url(#clip-seat-left)}
 
 .seat-inner{
-  position:absolute;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:2px;
-  text-align:center;
-  pointer-events:none;
+  position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;text-align:center;pointer-events:none;
 }
-.seat-top .seat-inner{top:3.2%;left:50%;transform:translateX(-50%) rotate(180deg)}
-.seat-bottom .seat-inner{bottom:3.2%;left:50%;transform:translateX(-50%)}
-.seat-left .seat-inner{left:3.2%;top:50%;transform:translateY(-50%) rotate(90deg)}
-.seat-right .seat-inner{right:3.2%;top:50%;transform:translateY(-50%) rotate(-90deg)}
+.seat-top .seat-inner{top:2.4%;left:50%;transform:translateX(-50%) rotate(180deg)}
+.seat-bottom .seat-inner{bottom:2.4%;left:50%;transform:translateX(-50%)}
+.seat-left .seat-inner{left:2.4%;top:50%;transform:translateY(-50%) rotate(90deg)}
+.seat-right .seat-inner{right:2.4%;top:50%;transform:translateY(-50%) rotate(-90deg)}
 
-/* Larger Player Name */
-.seat .name{font-size:16px;font-weight:700;color:#e2e8f0;max-width:126px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
-.seat .score{font-size:clamp(22px,6.2vw,30px);font-weight:800;font-variant-numeric:tabular-nums;color:#ffffff;line-height:1.12}
+.seat .name{
+  font-size:clamp(14px,3.8vw,17px);font-weight:700;color:#e8eaed;
+  max-width:calc(min(100vw,500px) * 0.44);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  letter-spacing:.01em;line-height:1.15;
+}
+.seat .score{
+  font-size:clamp(22px,6.2vw,31px);font-weight:900;
+  font-variant-numeric:tabular-nums;color:#fff;line-height:1.06;
+}
 .seat .score.diff-pos{color:#81c995}
 .seat .score.diff-neg{color:#f28b82}
-.seat .score.diff-zero{color:#9aa0a6}
-.seat .badge-tag{font-size:11px;font-weight:800;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;margin-top:1px;opacity:0;transition:opacity .2s}
+.seat .score.diff-zero{color:#a0a7b4}
+.seat .badge-tag{
+  font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;
+  background:rgba(0,0,0,.35);color:#fff;margin-top:2px;
+  opacity:0;transition:opacity .18s var(--md-ease);line-height:1.2;
+}
 .seat.riichi .badge-tag,
 .seat.marked-tenpai .badge-tag,
 .seat.marked-nagashi .badge-tag,
-.seat.marked-won .badge-tag{opacity:1}
+.seat.marked-won .badge-tag,
+.seat.marked-empty .badge-tag{opacity:1}
 
 /* Orbital Wind Layer */
-.wind-orbit-layer{
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  z-index:4;
-}
+.wind-orbit-layer{position:absolute;inset:0;pointer-events:none;z-index:4}
 .wind-orbiter{
-  position:absolute;
-  left:50%;
-  top:50%;
-  width:0;
-  height:0;
-  transition:transform .6s cubic-bezier(.22,1,.36,1);
+  position:absolute;left:50%;top:50%;width:0;height:0;
+  transition:transform .58s var(--md-ease);
 }
 .wind-orbiter-inner{
-  position:absolute;
-  left:0;
-  top:0;
-  transform:translate(-50%,-50%) translateY(calc(min(100vw,480px) * 0.252));
-  font-size:clamp(26px,7.4vw,35px);
-  font-weight:900;
-  line-height:1;
-  color:#ffffff;
-  text-shadow:0 2px 8px rgba(0,0,0,.85);
+  position:absolute;left:0;top:0;
+  transform:translate(-50%,-50%) translateY(calc(min(100vw,500px) * 0.224));
+  font-size:clamp(23px,6.4vw,32px);font-weight:900;line-height:1;
+  color:#ffffff;text-shadow:0 2px 6px rgba(0,0,0,.78);
 }
-.wind-orbiter.dealer-east .wind-orbiter-inner{
-  color:#ff4d5a;
-}
+.wind-orbiter.dealer-east .wind-orbiter-inner{color:#ff5252}
 
-/* Water-like Flowing Google 4-Color Riichi Themes */
-@keyframes riichiWater{
-  0%{background-position:0% 50%}
-  50%{background-position:100% 50%}
-  100%{background-position:0% 50%}
+/* Cosmic Nebula Riichi Canvas (covers seat area cleanly in each Google color) */
+.riichi-nebula{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;opacity:0;transition:opacity .28s ease;
 }
-.seat-bottom.riichi{
-  background:linear-gradient(125deg,rgba(66,133,244,.62),rgba(26,115,232,.32),rgba(138,180,248,.52),rgba(66,133,244,.35));
-  background-size:260% 260%;animation:riichiWater 3.8s ease-in-out infinite;
-}
+.seat.riichi .riichi-nebula{opacity:1}
+.seat .seat-inner{z-index:2}
+
+.seat-bottom.riichi{background:#010816}
+.seat-bottom.riichi .name,.seat-bottom.riichi .score{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95)}
 .seat-bottom.riichi .badge-tag{background:var(--g-blue);color:#fff}
 
-.seat-right.riichi{
-  background:linear-gradient(125deg,rgba(52,168,83,.62),rgba(24,128,56,.32),rgba(129,201,149,.50),rgba(52,168,83,.35));
-  background-size:260% 260%;animation:riichiWater 3.8s ease-in-out infinite;
-}
+.seat-right.riichi{background:#010d07}
+.seat-right.riichi .name,.seat-right.riichi .score{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95)}
 .seat-right.riichi .badge-tag{background:var(--g-green);color:#fff}
 
-.seat-top.riichi{
-  background:linear-gradient(125deg,rgba(234,67,53,.62),rgba(197,34,31,.32),rgba(242,139,130,.50),rgba(234,67,53,.35));
-  background-size:260% 260%;animation:riichiWater 3.8s ease-in-out infinite;
-}
+.seat-top.riichi{background:#120203}
+.seat-top.riichi .name,.seat-top.riichi .score{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95)}
 .seat-top.riichi .badge-tag{background:var(--g-red);color:#fff}
 
-.seat-left.riichi{
-  background:linear-gradient(125deg,rgba(251,188,5,.58),rgba(227,116,0,.30),rgba(253,214,99,.50),rgba(251,188,5,.32));
-  background-size:260% 260%;animation:riichiWater 3.8s ease-in-out infinite;
-}
-.seat-left.riichi .badge-tag{background:var(--g-yellow);color:#000}
+.seat-left.riichi{background:#110c01}
+.seat-left.riichi .name,.seat-left.riichi .score{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95)}
+.seat-left.riichi .badge-tag{background:var(--g-yellow);color:#111}
+
+.wind-orbiter-inner.on-yellow{color:#ffe082;text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.wind-orbiter.dealer-east .wind-orbiter-inner.on-red{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 
 /* Selection & Marked states */
-.seat.selectable{background:#0b1019}
-.seat.selectable:active,.seat.drag-target{background:#182b49!important}
-.seat.marked-tenpai{background:#11294d!important}
+.seat.selectable{background:#0f141e}
+.seat.selectable:active,.seat.drag-target{background:#1d355e!important}
+.seat.marked-tenpai{background:#173566!important}
 .seat.marked-tenpai .badge-tag{background:var(--g-blue);color:#fff}
-.seat.marked-nagashi{background:#362908!important}
-.seat.marked-nagashi .badge-tag{background:var(--g-yellow);color:#000}
-.seat.marked-won{background:#0d2e1a!important}
+.seat.marked-nagashi{background:#473508!important}
+.seat.marked-nagashi .badge-tag{background:var(--g-yellow);color:#111}
+.seat.marked-won{background:#103a21!important}
 .seat.marked-won .badge-tag{background:var(--g-green);color:#fff}
-.seat.disabled-seat{opacity:.25;pointer-events:none}
+.seat.marked-empty{background:rgba(234,67,53,.3)!important}
+.seat.marked-empty .badge-tag{background:var(--g-red);color:#fff}
+.seat.disabled-seat{opacity:.24;pointer-events:none}
 .seat.empty-seat{background:#000;pointer-events:none}
-.seat.empty-seat .seat-inner{opacity:.20}
+.seat.empty-seat .seat-inner{opacity:.22}
 
-/* Center Square (Larger Round & Stick Numbers!) */
+/* Center Square */
 .center-box{
-  position:absolute;
-  left:32%;top:32%;width:36%;height:36%;
-  background:#0a0d12;
-  border:2px solid #2b3342;
-  border-radius:20px;
-  z-index:3;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  transition:border-color .18s,box-shadow .18s,background .18s;
+  position:absolute;left:32%;top:32%;width:36%;height:36%;
+  background:#0c0f15;border:2px solid #2f3849;border-radius:22px;z-index:3;
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .18s var(--md-ease),box-shadow .18s,background .18s,transform .15s;
 }
-.center-box.drag-target{
-  border-color:var(--g-yellow);
-  box-shadow:0 0 26px rgba(251,188,5,.48);
-}
+.center-box.pressing{animation:centerPress .42s var(--md-ease) forwards}
+.center-box.drag-target{border-color:var(--g-yellow);box-shadow:0 0 26px rgba(251,188,5,.48)}
 .center-box.settle-ready{
-  border-color:var(--g-green);
-  background:#081c10;
-  box-shadow:0 0 28px rgba(52,168,83,.48);
-  cursor:pointer;
+  border-color:var(--g-green);background:#092012;
+  box-shadow:0 0 28px rgba(52,168,83,.45);cursor:pointer;
 }
 .center-rotator{
-  width:100%;height:100%;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px;
+  width:100%;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:8px;padding:6px;
 }
-.center-round{font-size:clamp(30px,8.8vw,42px);font-weight:900;color:#fff;letter-spacing:.04em;line-height:1.05}
-.center-settle-cta{font-size:14px;font-weight:800;color:#81c995;padding:4px 12px;border-radius:999px;background:rgba(52,168,83,.18);border:1px solid rgba(52,168,83,.45)}
-.stick-row{display:flex;align-items:center;gap:10px;font-size:clamp(24px,6.8vw,30px);font-weight:900;color:#ffffff;font-variant-numeric:tabular-nums;line-height:1}
-.stick-svg{width:50px;height:14px;flex-shrink:0}
+.center-round{
+  font-size:clamp(28px,8.2vw,40px);font-weight:900;color:#fff;
+  letter-spacing:.03em;line-height:1.05;white-space:nowrap;
+}
+.center-round.is-long{font-size:clamp(21px,5.8vw,30px);letter-spacing:0}
+.center-settle-cta{
+  font-size:clamp(14px,3.6vw,16px);font-weight:800;color:#81c995;
+  padding:5px 12px;border-radius:999px;background:rgba(52,168,83,.18);
+  border:1px solid rgba(52,168,83,.45);white-space:nowrap;
+}
+.stick-row{
+  display:flex;align-items:center;gap:10px;
+  font-size:clamp(23px,6.6vw,31px);font-weight:900;color:#fff;
+  font-variant-numeric:tabular-nums;line-height:1;
+}
+.stick-svg{width:48px;height:14px;flex-shrink:0}
 
 /* Drag SVG Overlay */
 .drag-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
 
-/* Fixed-Height Bottom Slot */
+/* Generous Touch Bottom Slot */
 .bottom-slot{
-  height:132px;
-  flex-shrink:0;
-  padding:8px 14px 4px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
+  height:152px;flex-shrink:0;padding:8px 14px 4px;
+  display:flex;flex-direction:column;justify-content:center;
 }
-.bottom-area{display:flex;flex-direction:column;gap:8px;height:100%;justify-content:center}
-.action-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bottom-area{display:flex;flex-direction:column;gap:10px;height:100%;justify-content:center}
+.action-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
 .act-btn{
-  background:#10141d;
-  border:1px solid #283040;
-  border-radius:16px;
-  padding:17px 4px;
-  font-size:19px;
-  font-weight:800;
-  color:#fff;
-  transition:transform .1s,background .15s;
+  background:var(--surface);border:1px solid var(--line);border-radius:20px;
+  padding:20px 4px;font-size:clamp(20px,5.4vw,24px);font-weight:900;color:#fff;
+  transition:transform .1s var(--md-ease),background .15s;
 }
-.act-btn:active{transform:scale(.96);background:#1b2230}
-.act-btn.ron{border-color:#5a2320;color:#f28b82}
-.act-btn.tsumo{border-color:#1e4a2b;color:#81c995}
-.act-btn.draw{border-color:#233e6b;color:#8ab4f8}
-.act-btn.chombo{border-color:#5b4513;color:#fdd663}
+.act-btn:active{transform:scale(.94);background:var(--surface-2)}
+.act-btn.ron{border-color:#6e2b27;color:#f28b82}
+.act-btn.tsumo{border-color:#235c35;color:#81c995}
+.act-btn.draw{border-color:#2a4f8a;color:#8ab4f8}
+.act-btn.chombo{border-color:#6f5418;color:#fdd663}
 
-.util-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.util-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
 .util-btn{
-  background:#0a0d12;
-  border:1px solid #1f2532;
-  border-radius:14px;
-  padding:13px 8px;
-  font-size:15px;
-  font-weight:700;
-  color:#bdc1c6;
+  background:#0e1117;border:1px solid #262e3d;border-radius:18px;
+  padding:16px 6px;font-size:17px;font-weight:800;color:#d6dae0;white-space:nowrap;
+  transition:background .15s,transform .1s;
 }
-.util-btn:active{background:#151a24}
+.util-btn:active{background:var(--surface-2);transform:scale(.95)}
 
 /* Selection Mode Bottom Bar */
-.select-controls{display:flex;flex-direction:column;gap:8px;height:100%;justify-content:center}
-.select-row{display:flex;gap:8px}
-.cancel-big{flex:1;padding:16px;border-radius:16px;background:#161b24;border:1px solid #30394a;font-size:17px;font-weight:800;color:#fff}
-.confirm-big{flex:1.4;padding:16px;border-radius:16px;background:var(--g-green);color:#000;font-size:17px;font-weight:900}
-.toggle-pill{flex:1;padding:13px 10px;border-radius:14px;background:#121721;border:1px solid #2e384b;font-size:14px;font-weight:700;color:#e8eaed}
+.select-controls{display:flex;flex-direction:column;gap:9px;height:100%;justify-content:center}
+.select-row{display:flex;gap:9px}
+.cancel-big{flex:1;padding:19px;border-radius:18px;background:var(--surface-2);border:1px solid #353f52;font-size:19px;font-weight:800;color:#fff}
+.confirm-big{flex:1.4;padding:19px;border-radius:18px;background:var(--g-green);color:#000;font-size:19px;font-weight:900}
+.toggle-pill{flex:1;padding:15px 10px;border-radius:16px;background:var(--surface);border:1px solid #313b4f;font-size:16px;font-weight:700;color:#e8eaed}
 .toggle-pill.active{background:var(--g-blue);border-color:#8ab4f8;color:#fff}
 
-/* Frosted Glass Overlay & Modals */
+/* Frosted Glass Overlay & MD3 Modals */
 .overlay{
-  position:fixed;inset:0;z-index:30;
-  background:rgba(0,0,0,.68);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-  display:flex;align-items:center;justify-content:center;
-  padding:16px;
-  animation:fadeIn .16s ease;
+  position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.74);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;padding:14px;
+  opacity:1;transition:opacity .14s ease;
+  animation:fadeIn .14s ease;
 }
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-
+.overlay.closing{opacity:0;pointer-events:none}
+.overlay-top{z-index:50}
 .sheet{
-  width:100%;max-width:480px;max-height:88dvh;overflow-y:auto;
-  background:#10131a;border:1px solid #2a3140;border-radius:24px;
-  padding:20px 16px;display:flex;flex-direction:column;gap:14px;
-  box-shadow:0 20px 50px rgba(0,0,0,.85);
+  width:100%;max-width:510px;max-height:90dvh;overflow-y:auto;
+  background:var(--surface);border:1px solid var(--line);border-radius:28px;
+  padding:22px 18px;display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 24px 64px rgba(0,0,0,.88);
+  animation:modalPop .14s ease both;
 }
-.sheet h2{margin:0;font-size:21px;font-weight:800;display:flex;align-items:center;justify-content:space-between}
-.sheet .sub{font-size:14px;color:var(--muted);line-height:1.45}
+.sheet h2{margin:0;font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheet .sub{font-size:15px;color:var(--muted);line-height:1.45}
 
-/* Big Buttons */
-.chip-row{display:grid;gap:9px}
+/* Collapsible Rule Explanations */
+details.info-fold{
+  background:#0e1218;border:1px solid #262e3e;border-radius:18px;padding:12px 16px;
+}
+details.info-fold summary{
+  font-size:15px;font-weight:700;color:#8ab4f8;cursor:pointer;list-style:none;
+  display:flex;align-items:center;justify-content:space-between;
+}
+details.info-fold summary::after{content:"▸";font-size:15px;transition:transform .2s}
+details.info-fold[open] summary::after{transform:rotate(90deg)}
+details.info-fold .fold-body{
+  margin-top:9px;font-size:14px;color:var(--muted);line-height:1.6;display:flex;flex-direction:column;gap:5px;
+}
+
+/* Big Touch Chips */
+.chip-row{display:grid;gap:10px}
 .cols-5{grid-template-columns:repeat(5,1fr)}
-.cols-6{grid-template-columns:repeat(6,1fr)}
-.cols-4{grid-template-columns:repeat(4,1fr)}
+.cols-6{grid-template-columns:repeat(3,1fr)}
+.cols-4{grid-template-columns:repeat(2,1fr)}
 .cols-3{grid-template-columns:repeat(3,1fr)}
 .cols-2{grid-template-columns:repeat(2,1fr)}
 .cols-1{grid-template-columns:1fr}
 
 .chip{
-  background:#171c26;border:1px solid #2c3547;border-radius:14px;
-  padding:15px 4px;font-size:17px;font-weight:800;color:#e8eaed;
-  text-align:center;transition:transform .1s,background .12s;
+  background:var(--surface-2);border:1px solid #313b4f;border-radius:18px;
+  padding:18px 6px;font-size:19px;font-weight:800;color:#f1f3f4;
+  text-align:center;min-height:56px;
+  transition:transform .1s var(--md-ease),background .12s,border-color .12s;
 }
-.chip:active{transform:scale(.96)}
-.chip.big-vert{padding:18px 16px;font-size:20px;text-align:left;display:flex;align-items:center;justify-content:space-between}
-.chip.big-vert span.sub-t{font-size:13px;font-weight:500;color:var(--muted)}
-.chip.warn{border-color:#5b461a;color:#fdd663}
-.chip.danger{border-color:#5a212b;color:#f28b82}
+.chip:active{transform:scale(.95)}
+.chip.big-vert{padding:20px 16px;font-size:21px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chip.big-vert span.sub-t{font-size:14px;font-weight:600;color:var(--muted);text-align:right}
+.chip.warn{border-color:#684f1a;color:#fdd663}
+.chip.danger{border-color:#67252f;color:#f28b82}
+.chip.active-opt{background:#172b4d;border-color:var(--g-blue);color:#8ab4f8}
 
 .btn-row{display:flex;gap:10px}
-.btn-primary{flex:1;background:var(--g-blue);color:#fff;font-weight:800;font-size:16px;padding:14px 8px;border-radius:16px}
-.btn-secondary{flex:1;background:#1a202c;color:#fff;font-weight:700;font-size:15px;padding:14px 8px;border-radius:16px;border:1px solid #2f384a}
-.btn-danger{flex:1;background:var(--g-red);color:#fff;font-weight:800;font-size:16px;padding:14px 8px;border-radius:16px}
+.btn-primary{flex:1;background:var(--g-blue);color:#fff;font-weight:800;font-size:18px;padding:17px 10px;border-radius:18px;min-height:56px}
+.btn-secondary{flex:1;background:var(--surface-2);color:#fff;font-weight:700;font-size:17px;padding:17px 10px;border-radius:18px;border:1px solid #364056;min-height:56px}
+.btn-danger{flex:1;background:var(--g-red);color:#fff;font-weight:800;font-size:18px;padding:17px 10px;border-radius:18px;min-height:56px}
 
-/* Form controls */
-.field{display:flex;flex-direction:column;gap:6px}
-.field label{font-size:14px;font-weight:700;color:#e8eaed}
-.field input,.field select{
-  background:#161a23;border:1px solid #2e3647;border-radius:14px;
-  padding:13px;font-size:16px;color:#fff;width:100%;
+/* Touch-Friendly Form Controls, WIDE Steppers & Custom Select Triggers */
+.field{display:flex;flex-direction:column;gap:8px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-indent{padding:14px;background:#0e1218;border:1px solid #262e3e;border-radius:18px;display:flex;flex-direction:column;gap:12px}
+.field label{font-size:16px;font-weight:700;color:#e8eaed}
+.field small,.hint-text{font-size:14px;color:var(--muted);line-height:1.45}
+.field input{
+  background:var(--surface-2);border:1px solid #323c50;border-radius:18px;
+  padding:14px 16px;font-size:18px;font-weight:700;color:#fff;width:100%;min-height:54px;
 }
-.field input::placeholder{color:#6b7280}
-.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;background:#161a23;border:1px solid #272f40;border-radius:14px}
-.toggle-row span{font-size:15px;font-weight:600}
-.switch{width:48px;height:28px;background:#2a3242;border-radius:999px;position:relative;transition:background .2s}
-.switch.on{background:var(--g-blue)}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
-.switch.on::after{transform:translateX(20px)}
 
-/* Result View */
-.result-view{padding:18px 16px;gap:14px;height:auto;min-height:100dvh}
-.rank-list{display:flex;flex-direction:column;gap:9px}
-.rank-card{
-  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+.select-trigger{
+  background:var(--surface-2);border:1px solid #323c50;border-radius:18px;
+  padding:14px 16px;font-size:17px;font-weight:700;color:#fff;width:100%;min-height:54px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
+  transition:background .15s,border-color .15s,transform .1s;
+}
+.select-trigger:active{background:var(--surface-3);border-color:var(--g-blue);transform:scale(.985)}
+.select-trigger .chev{font-size:16px;color:#8ab4f8;flex-shrink:0}
+.select-option-btn{
+  background:var(--surface-2);border:1px solid #2f394c;border-radius:18px;
+  padding:17px 18px;font-size:18px;font-weight:700;color:#e8eaed;width:100%;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
+  min-height:58px;transition:background .12s,transform .1s;
+}
+.select-option-btn:active{transform:scale(.97);background:var(--surface-3)}
+.select-option-btn.selected{background:#172b4d;border-color:var(--g-blue);color:#8ab4f8}
+
+.num-stepper{display:flex;align-items:stretch;gap:8px}
+.num-stepper input{flex:0 0 112px;width:112px;text-align:center;font-size:21px;font-weight:900;padding:12px 6px;min-width:0}
+.step-btn{
+  flex:1;min-width:96px;min-height:56px;background:var(--surface-3);border:1px solid #3e4a63;border-radius:18px;
+  font-size:30px;font-weight:900;color:#f1f3f4;display:flex;align-items:center;justify-content:center;
+  transition:background .1s,transform .1s;
+}
+.step-btn:active{background:#354058;transform:scale(.95)}
+
+.score-stepper{display:grid;grid-template-columns:1fr 126px 1fr;gap:8px;align-items:stretch}
+.score-stepper input{
+  text-align:center;font-size:21px;font-weight:900;padding:10px 6px;
+  background:#0e1218;border:1px solid #313b4f;border-radius:16px;color:#fff;width:100%;min-width:0;
+}
+.score-side-col{display:flex;flex-direction:column;gap:6px}
+.score-side-btn{
+  flex:1;min-height:42px;border-radius:13px;background:var(--surface-3);border:1px solid #3e4a63;
+  color:#f1f3f4;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  transition:background .1s,transform .1s;
+}
+.score-side-btn:active{background:#354058;transform:scale(.94)}
+
+.adjust-card{background:var(--surface-2);border:1px solid #2d364a;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.adjust-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.adjust-wind{font-size:15px;font-weight:800;padding:6px 12px;border-radius:999px;background:#242c3d;color:#d2e3fc;white-space:nowrap}
+.adjust-wind.dealer{background:rgba(234,67,53,.24);color:#ff7b82;border:1px solid rgba(234,67,53,.5)}
+.mini-btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.mini-btn{
+  flex:1;min-width:60px;min-height:48px;padding:10px 6px;border-radius:14px;
+  background:#232b3b;border:1px solid #38445e;font-size:15px;font-weight:800;color:#e8eaed;text-align:center;
+}
+.mini-btn:active{background:#313c54;transform:scale(.95)}
+.mini-btn.active{background:var(--g-blue);border-color:#8ab4f8;color:#fff}
+.section-title{font-size:15px;font-weight:800;color:#8ab4f8;letter-spacing:.03em;margin-top:6px}
+.field input::placeholder{color:#747d8c}
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:15px 16px;min-height:58px;background:var(--surface-2);border:1px solid #2e374a;border-radius:18px;
+}
+.toggle-row span{font-size:17px;font-weight:700}
+.switch{width:54px;height:32px;background:#2e374a;border-radius:999px;position:relative;flex-shrink:0;transition:background .2s}
+.switch.on{background:var(--g-blue)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s var(--md-ease)}
+.switch.on::after{transform:translateX(22px)}
+
+/* Big Color-Coded Fu Helper Calculator: (-) [0 中张明刻 +2符] (+) */
+.fu-calc-btn{
+  width:100%;padding:17px;min-height:56px;border-radius:18px;
+  background:#172540;border:1px solid rgba(66,133,244,.55);
+  color:#8ab4f8;font-size:18px;font-weight:800;margin-top:4px;
+}
+.fu-calc-btn:active{background:#213559}
+.fu-opt-btn{padding:14px 6px!important;font-size:16px!important;line-height:1.3!important;min-height:62px!important}
+.fu-result-bar{
+  background:var(--surface-2);border:2px solid var(--g-blue);border-radius:20px;
   padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;
 }
-.rank-card.first{border-color:var(--g-yellow);background:linear-gradient(135deg,#211b0b,#10131a)}
-.rank-left{display:flex;align-items:center;gap:12px}
-.rank-num{width:32px;height:32px;border-radius:10px;background:#1a202c;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px}
+.fu-result-detail{font-size:15px;color:#c3c8d2;line-height:1.45}
+.fu-result-num{font-size:34px;font-weight:900;color:#8ab4f8;white-space:nowrap}
+.fu-group-label{font-size:16px;color:#d6dae0;font-weight:700;margin:4px 0 -4px}
+.fu-counter-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.fu-counter-item{
+  background:var(--surface-2);border:1px solid #303a4f;border-radius:18px;
+  padding:6px;display:grid;grid-template-columns:86px 1fr 86px;align-items:center;gap:8px;
+}
+.fu-counter-item.kind-term{
+  background:#2f2409;border-color:#7c5e12;
+}
+.fu-counter-item.has-val.kind-simple{background:#182844;border-color:var(--g-blue)}
+.fu-counter-item.has-val.kind-term{background:#47350a;border-color:var(--g-yellow)}
+.fu-center-info{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;line-height:1.2;gap:2px;
+}
+.fu-center-top{font-size:17px;font-weight:800;color:#f5f7fa;white-space:nowrap}
+.fu-center-top .fu-cnt{color:#8ab4f8;margin-right:5px;font-size:19px;font-weight:900}
+.fu-counter-item.kind-term .fu-center-top .fu-cnt{color:#fdd663}
+.fu-center-pts{font-size:14px;font-weight:700;color:#a8b1c0}
+.fu-counter-item.kind-term .fu-center-pts{color:#fdd663}
+.fu-cbtn{
+  width:100%;height:54px;border-radius:14px;background:var(--surface-3);border:1px solid #3e4a63;
+  color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  transition:background .1s,transform .1s;
+}
+.fu-counter-item.kind-term .fu-cbtn{background:#46350c;border-color:#8a6a18;color:#ffe082}
+.fu-cbtn:active{filter:brightness(1.2);transform:scale(.95)}
+
+/* Result View */
+.result-view{padding:20px 16px;gap:14px;height:auto;min-height:100dvh}
+.rank-list{display:flex;flex-direction:column;gap:10px}
+.rank-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  padding:17px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.rank-card.first{border-color:var(--g-yellow);background:linear-gradient(135deg,#241d0b,#13161d)}
+.rank-left{display:flex;align-items:center;gap:14px}
+.rank-num{width:40px;height:40px;border-radius:13px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px}
 .rank-card.first .rank-num{background:var(--g-yellow);color:#000}
-.rank-name{font-size:17px;font-weight:800}
-.rank-wind{font-size:12px;color:var(--muted)}
+.rank-name{font-size:20px;font-weight:800}
+.rank-wind{font-size:14px;color:var(--muted);margin-top:2px}
 .rank-right{text-align:right}
-.rank-score{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
-.rank-pt{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.rank-score{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.rank-pt{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
 .pt-pos{color:#81c995}
 .pt-neg{color:#f28b82}
 
-.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px}
-.chart-card h3{margin:0 0 10px;font-size:15px;color:#e8eaed}
-.chart-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;color:#bdc1c6}
-.legend-item{display:flex;align-items:center;gap:5px}
-.legend-dot{width:10px;height:10px;border-radius:50%}
+.chart-card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:16px}
+.chart-card h3{margin:0 0 12px;font-size:17px;color:#e8eaed}
+.chart-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:15px;color:#c3c8d2}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-dot{width:12px;height:12px;border-radius:50%}
 
 /* History View */
-.history-view{padding:18px 16px;gap:14px;height:auto;min-height:100dvh}
-.hist-list{display:flex;flex-direction:column;gap:10px}
+.history-view{padding:20px 16px;gap:14px;height:auto;min-height:100dvh}
+.hist-list{display:flex;flex-direction:column;gap:12px}
 .hist-card{
-  background:var(--surface);border:1px solid var(--line);border-radius:18px;
-  padding:14px 16px;display:flex;flex-direction:column;gap:8px;text-align:left;
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  padding:17px 18px;display:flex;flex-direction:column;gap:10px;text-align:left;
+  transition:background .15s,transform .1s;
 }
-.hist-card:active{background:var(--surface-2)}
-.hist-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
-.hist-players{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;font-weight:700}
+.hist-card:active{background:var(--surface-2);transform:scale(.98)}
+.hist-top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted)}
+.hist-players{display:flex;flex-wrap:wrap;gap:12px;font-size:16px;font-weight:700}
 
 /* Toast */
 .toast{
-  position:fixed;top:16px;left:50%;transform:translateX(-50%);
-  background:#1f2430;color:#fff;border:1px solid var(--g-blue);
-  padding:10px 18px;border-radius:999px;font-size:14px;font-weight:700;
-  z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.65);
-  animation:fadeIn .15s ease;pointer-events:none;white-space:nowrap;
+  position:fixed;top:18px;left:50%;transform:translateX(-50%);
+  background:#1f2532;color:#fff;border:1px solid var(--g-blue);
+  padding:13px 24px;border-radius:999px;font-size:16px;font-weight:700;
+  z-index:95;box-shadow:0 8px 28px rgba(0,0,0,.72);
+  animation:fadeIn .15s var(--md-ease);pointer-events:none;white-space:nowrap;
 }
 </style>
 </head>
@@ -411,14 +546,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 <!-- 1. HOME VIEW -->
 <section id="view-home" class="view home">
   <div class="brand">
-    <div class="google-dots">
-      <span style="background:#4285F4"></span>
-      <span style="background:#EA4335"></span>
-      <span style="background:#FBBC05"></span>
-      <span style="background:#34A853"></span>
-    </div>
-    <h1>立直麻将风盘记分器</h1>
-    <p>纯黑省电界面 · 谷歌四色设计 · 手机单手触控</p>
+    <div class="brand-mark" aria-hidden="true"><span style="background:var(--g-blue)"></span><span style="background:var(--g-red)"></span><span style="background:var(--g-yellow)"></span><span style="background:var(--g-green)"></span></div>
+    <h1>立直麻将风盘</h1>
+    <p>纯黑防烧屏 · 触控记分</p>
   </div>
 
   <button id="btn-resume" class="resume-btn hidden">
@@ -433,7 +563,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     <div class="mode-row">
       <button class="mode-btn" id="btn-start-4">
         <div>
-          <span class="m-title">四人麻将 · 四麻</span>
+          <span class="m-title" id="title-4">四人南</span>
           <span class="m-sub" id="summary-4">25000点起 · 30000返点 · 无Oka</span>
         </div>
         <span class="m-arrow">开始 →</span>
@@ -447,7 +577,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
     <div class="mode-row">
       <button class="mode-btn" id="btn-start-3">
         <div>
-          <span class="m-title">三人麻将 · 三麻</span>
+          <span class="m-title" id="title-3">三人南</span>
           <span class="m-sub" id="summary-3">35000点起 · 40000返点 · 无北家</span>
         </div>
         <span class="m-arrow">开始 →</span>
@@ -479,6 +609,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   <div class="board-wrap">
     <div class="board" id="board">
       <div class="seat seat-top" data-slot="2">
+        <canvas class="riichi-nebula" data-nebula="2"></canvas>
         <div class="seat-inner">
           <div class="name"></div>
           <div class="score"></div>
@@ -486,6 +617,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
         </div>
       </div>
       <div class="seat seat-right" data-slot="1">
+        <canvas class="riichi-nebula" data-nebula="1"></canvas>
         <div class="seat-inner">
           <div class="name"></div>
           <div class="score"></div>
@@ -493,6 +625,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
         </div>
       </div>
       <div class="seat seat-bottom" data-slot="0">
+        <canvas class="riichi-nebula" data-nebula="0"></canvas>
         <div class="seat-inner">
           <div class="name"></div>
           <div class="score"></div>
@@ -500,6 +633,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
         </div>
       </div>
       <div class="seat seat-left" data-slot="3">
+        <canvas class="riichi-nebula" data-nebula="3"></canvas>
         <div class="seat-inner">
           <div class="name"></div>
           <div class="score"></div>
@@ -540,7 +674,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
         <button class="act-btn chombo" id="btn-chombo">诈胡</button>
       </div>
       <div class="util-grid">
-        <button class="util-btn" id="btn-undo">↶ 撤销上一步</button>
+        <button class="util-btn" id="btn-undo">↶ 撤销</button>
+        <button class="util-btn" id="btn-adjust">高级调节</button>
         <button class="util-btn" id="btn-finish">终局结算</button>
       </div>
     </div>
@@ -593,55 +728,128 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
 <!-- MODAL CONTAINER -->
 <div id="modal-overlay" class="overlay hidden"></div>
+<!-- CUSTOM ROUNDED SELECT PICKER OVERLAY -->
+<div id="select-overlay" class="overlay overlay-top hidden"></div>
 
 <script>
 (() => {
 'use strict';
 
 // ==========================================
-// 1. RULES & PRESETS (Return 30000/40000 preserved, Uma cancels Oka by default!)
+// 1. RULES, PRESETS & PT SCHEMES
 // ==========================================
+const PT_PRESETS = {
+  4: {
+    majsoul: { label: '雀魂模式 (25000基准 · +15/+5/-5/-15 · 向上取整)', ptBaseMode: 'start', ptReturnPoints: 25000, ptOkaEnabled: false, uma: [15, 5, -5, -15], ptRounding: 'ceil' },
+    no_oka:  { label: '无Oka避四 (起始基准 · +15/+5/-5/-15 · 1位小数)', ptBaseMode: 'start', ptReturnPoints: 25000, ptOkaEnabled: false, uma: [15, 5, -5, -15], ptRounding: 'decimal1' },
+    mleague: { label: 'M规 (30000返点 · 含+20 Oka · +30/+10/-10/-30)', ptBaseMode: 'custom', ptReturnPoints: 30000, ptOkaEnabled: true, uma: [30, 10, -10, -30], ptRounding: 'decimal1' },
+    tenhou:  { label: '天凤精算 (30000返点 · 含+20 Oka · +20/+10/-10/-20 · 四舍五入)', ptBaseMode: 'custom', ptReturnPoints: 30000, ptOkaEnabled: true, uma: [20, 10, -10, -20], ptRounding: 'round' },
+    raw:     { label: '纯素点 (仅按起始点差值 · 无顺位马)', ptBaseMode: 'start', ptReturnPoints: 25000, ptOkaEnabled: false, uma: [0, 0, 0, 0], ptRounding: 'decimal1' },
+    custom:  { label: '自定义 PT 方案', ptBaseMode: 'start', ptReturnPoints: 30000, ptOkaEnabled: false, uma: [15, 5, -5, -15], ptRounding: 'decimal1' }
+  },
+  3: {
+    majsoul: { label: '雀魂模式 (35000基准 · +15/0/-15 · 向上取整)', ptBaseMode: 'start', ptReturnPoints: 35000, ptOkaEnabled: false, uma: [15, 0, -15], ptRounding: 'ceil' },
+    no_oka:  { label: '无Oka避三 (起始基准 · +15/0/-15 · 1位小数)', ptBaseMode: 'start', ptReturnPoints: 35000, ptOkaEnabled: false, uma: [15, 0, -15], ptRounding: 'decimal1' },
+    mleague: { label: '竞技三麻 (40000返点 · 含+15 Oka · +25/0/-25)', ptBaseMode: 'custom', ptReturnPoints: 40000, ptOkaEnabled: true, uma: [25, 0, -25], ptRounding: 'decimal1' },
+    tenhou:  { label: '天凤三麻 (40000返点 · 含+15 Oka · +20/0/-20 · 四舍五入)', ptBaseMode: 'custom', ptReturnPoints: 40000, ptOkaEnabled: true, uma: [20, 0, -20], ptRounding: 'round' },
+    raw:     { label: '纯素点 (仅按起始点差值 · 无顺位马)', ptBaseMode: 'start', ptReturnPoints: 35000, ptOkaEnabled: false, uma: [0, 0, 0], ptRounding: 'decimal1' },
+    custom:  { label: '自定义 PT 方案', ptBaseMode: 'start', ptReturnPoints: 40000, ptOkaEnabled: false, uma: [15, 0, -15], ptRounding: 'decimal1' }
+  }
+};
+
 const DEFAULT_RULES = {
   4: {
     mode: 4,
-    presetName: '无Oka避四规则',
+    gameLength: 'south',              // 'east' | 'south' | 'full'
+    renchanMode: 'tenpai',            // 'none' | 'win' | 'tenpai' | 'always'
+    dealerLastForceRenchan: false,    // 亲尾强制连庄
+    extensionMode: 'renchan_sudden_death', // 'none' | 'sudden_death' | 'renchan_sudden_death' | 'one_more_round'
     startPoints: 25000,
-    returnPoints: 30000,
-    // With return=30000 and oka=20: Uma [0, 10, 0, -10] yields net [+15, +5, -5, -15] when tied at 25000!
-    uma: [0, 10, 0, -10],
-    oka: 20,
-    westSuddenDeath: true,
+    riichiCost: 1000,
+    honbaPoints: 300,
+    notenPenaltyTotal: 3000,
+    enableTopTarget: true,
+    topTarget: 30000,
+    allowNegativeRiichi: false,
     bustEnds: true,
-    allLastDealerTopEnds: true,
-    honbaRon: 300,
-    honbaTsumoEach: 100,
+    bustLine: 0,
     tsumoLoss: false,
-    allowNegativeRiichi: false
+    headBump: false,
+    leftoverPotRule: 'to_top',   // 'to_top' | 'void'
+    tieBreakMode: 'seat',        // 'seat' | 'split'
+    chomboPtPenalty: 20,         // 错和罚 PT 默认值
+    riichiFxStyle: 'bokeh',      // 'bokeh'(#3) | 'diagonal'(#5) | 'tide'(#6)
+    ptPreset: 'majsoul',
+    ptBaseMode: 'start',
+    ptReturnPoints: 25000,
+    ptOkaEnabled: false,
+    uma: [15, 5, -5, -15],
+    ptRounding: 'ceil'
   },
   3: {
     mode: 3,
-    presetName: '无Oka避三规则',
+    gameLength: 'south',
+    renchanMode: 'tenpai',
+    dealerLastForceRenchan: false,
+    extensionMode: 'renchan_sudden_death',
     startPoints: 35000,
-    returnPoints: 40000,
-    // With return=40000 and oka=15: Uma [5, 5, -10] yields net [+15, 0, -15] when tied at 35000!
-    uma: [5, 5, -10],
-    oka: 15,
-    westSuddenDeath: true,
+    riichiCost: 1000,
+    honbaPoints: 200,
+    notenPenaltyTotal: 2000,
+    enableTopTarget: true,
+    topTarget: 40000,
+    allowNegativeRiichi: false,
     bustEnds: true,
-    allLastDealerTopEnds: true,
-    honbaRon: 200,
-    honbaTsumoEach: 100,
+    bustLine: 0,
     tsumoLoss: true,
-    allowNegativeRiichi: false
+    headBump: false,
+    leftoverPotRule: 'to_top',
+    tieBreakMode: 'seat',
+    chomboPtPenalty: 20,
+    riichiFxStyle: 'bokeh',
+    ptPreset: 'majsoul',
+    ptBaseMode: 'start',
+    ptReturnPoints: 35000,
+    ptOkaEnabled: false,
+    uma: [15, 0, -15],
+    ptRounding: 'ceil'
   }
 };
+
+function normalizeRules(raw, mode) {
+  const m = mode || (raw && raw.mode) || 4;
+  const def = JSON.parse(JSON.stringify(DEFAULT_RULES[m]));
+  if (!raw) return def;
+  const r = { ...def, ...raw, mode: m };
+  // Legacy v5 compatibility
+  if (!raw.ptPreset) {
+    if (typeof raw.returnPoints === 'number') {
+      r.topTarget = raw.returnPoints;
+      r.ptBaseMode = 'custom';
+      r.ptReturnPoints = raw.returnPoints;
+      r.ptOkaEnabled = !!raw.oka;
+      r.ptPreset = 'custom';
+      r.ptRounding = 'decimal1';
+    }
+    if (raw.westSuddenDeath === false) r.extensionMode = 'none';
+    if (raw.allLastDealerTopEnds === false) r.dealerLastForceRenchan = true;
+    if (typeof raw.honbaRon === 'number') r.honbaPoints = raw.honbaRon;
+  }
+  if (!Array.isArray(r.uma) || r.uma.length !== m) {
+    r.uma = [...def.uma];
+  }
+  return r;
+}
 
 const DEFAULT_NAMES = {
   4: ['赤木茂', '樱井章一', '鹫巢岩', '冰之K'],
   3: ['赤木茂', '樱井章一', '鹫巢岩']
 };
 
-let savedRules = loadStorage('rm_rules_v5', null) || JSON.parse(JSON.stringify(DEFAULT_RULES));
+let savedRules = {
+  4: normalizeRules(loadStorage('rm_rules_v6', null)?.[4], 4),
+  3: normalizeRules(loadStorage('rm_rules_v6', null)?.[3], 3)
+};
 let savedNames = loadStorage('rm_names_v5', { 4: ['', '', '', ''], 3: ['', '', ''] });
 let gameHistoryList = loadStorage('rm_history_list_v1', []);
 
@@ -652,10 +860,20 @@ let pendingRon = null;
 let drawTenpaiMap = {};
 let drawNagashiMap = {};
 let nagashiDealerStay = true;
+let pendingEmptySlot = 2;
 let viewingHistoryId = null;
 
 const SLOT_ORDER_4 = [0, 1, 2, 3];
-const SLOT_ORDER_3 = [0, 1, 3];
+const SLOT_DIR_LABELS = { 0: '下方', 1: '右方', 2: '上方', 3: '左方' };
+function getActiveSlots(mode, emptySlot = 2) {
+  if (mode === 4) return SLOT_ORDER_4;
+  const es = [0, 1, 2, 3].includes(emptySlot) ? emptySlot : 2;
+  return SLOT_ORDER_4.filter(s => s !== es);
+}
+function getPlayedRoundCount(gameData) {
+  if (!gameData || !Array.isArray(gameData.history)) return 0;
+  return gameData.history.filter(h => h.label !== '开局' && h.label !== '终局收场供' && h.label !== '高级调节').length;
+}
 const WINDS_4 = ['东', '南', '西', '北'];
 const WINDS_3 = ['东', '南', '西'];
 const ROUND_NAMES = ['东', '南', '西', '北'];
@@ -682,22 +900,309 @@ function showToast(msg) {
   setTimeout(() => el.remove(), 2200);
 }
 
+function round56(val) {
+  const sign = val < 0 ? -1 : 1;
+  const abs = Math.abs(val);
+  const floor = Math.floor(abs);
+  const res = sign * ((abs - floor) > 0.5 + 1e-9 ? floor + 1 : floor);
+  return res === 0 ? 0 : res;
+}
+
+function applyPtRounding(val, roundingMode) {
+  const clean = Number(val.toFixed(6));
+  if (roundingMode === 'ceil') {
+    const r = Math.ceil(clean);
+    return r === 0 ? 0 : r;
+  }
+  if (roundingMode === 'round') {
+    const r = Math.round(clean);
+    return r === 0 ? 0 : r;
+  }
+  if (roundingMode === 'round56') return round56(clean);
+  const r = Number(val.toFixed(1));
+  return r === 0 ? 0 : r;
+}
+
+function calcPlayerPt(score, rankIdx, gameData, rankedList = null, origIdx = null) {
+  const r = normalizeRules(gameData.rules, gameData.mode);
+  const baseLine = r.ptBaseMode === 'custom' ? r.ptReturnPoints : r.startPoints;
+  let uma = Number(r.uma[rankIdx] || 0);
+  let oka = (r.ptOkaEnabled && rankIdx === 0)
+    ? ((baseLine - r.startPoints) * gameData.mode) / 1000
+    : 0;
+
+  if (r.tieBreakMode === 'split' && Array.isArray(rankedList) && rankedList.length === gameData.mode) {
+    const tiedIndices = [];
+    for (let i = 0; i < rankedList.length; i++) {
+      if (rankedList[i].score === score) tiedIndices.push(i);
+    }
+    if (tiedIndices.length > 1) {
+      const sumUma = tiedIndices.reduce((acc, idx) => acc + Number(r.uma[idx] || 0), 0);
+      uma = sumUma / tiedIndices.length;
+      const totalOka = r.ptOkaEnabled ? ((baseLine - r.startPoints) * gameData.mode) / 1000 : 0;
+      oka = tiedIndices.includes(0) ? (totalOka / tiedIndices.length) : 0;
+    }
+  }
+
+  const penalty = (origIdx !== null && Array.isArray(gameData.ptPenalties))
+    ? Number(gameData.ptPenalties[origIdx] || 0)
+    : 0;
+  const raw = ((score - baseLine) / 1000) + uma + oka - penalty;
+  return applyPtRounding(raw, r.ptRounding);
+}
+
+function formatPtStr(pt, roundingMode) {
+  const isInt = roundingMode === 'ceil' || roundingMode === 'round' || roundingMode === 'round56';
+  const body = isInt ? String(Math.round(pt)) : pt.toFixed(1);
+  return (pt > 0 ? '+' : '') + body;
+}
+
+function getBaseMaxRounds(mode, gameLength) {
+  if (gameLength === 'east') return mode;
+  if (gameLength === 'full') return mode === 4 ? mode * 4 : mode * 3;
+  return mode * 2;
+}
+
+function getRuleSummaryText(r) {
+  const lenLabel = { east: '东风', south: '半庄', full: '全庄' }[r.gameLength] || '半庄';
+  const ptName = { majsoul: '雀魂PT', no_oka: '无Oka', mleague: 'M规', tenhou: '天凤', raw: '素点', custom: '自定义PT' }[r.ptPreset] || '雀魂PT';
+  const targetStr = r.enableTopTarget ? `${r.topTarget}达标` : '无达标线';
+  return `${lenLabel} · ${r.startPoints}起 · ${targetStr} · ${ptName}`;
+}
+
 // ==========================================
 // 2. VIEW SWITCHING & HOME
 // ==========================================
+const PARTICLE_PAL = {
+  0: { bg: '#010816', main: [56, 148, 255], alt: [24, 210, 235], core: [165, 226, 255] }, // Blue
+  1: { bg: '#010d07', main: [40, 200, 118], alt: [108, 236, 165], core: [182, 252, 210] }, // Green
+  2: { bg: '#120203', main: [245, 72, 62],  alt: [255, 128, 86],  core: [255, 190, 174] }, // Red
+  3: { bg: '#110c01', main: [252, 188, 24], alt: [255, 220, 96],  core: [255, 242, 178] }  // Yellow
+};
+
+function randGauss() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function pColorMix(pal, tone, brighten = 0) {
+  const r = pal.main[0] + (pal.alt[0] - pal.main[0]) * tone;
+  const g = pal.main[1] + (pal.alt[1] - pal.main[1]) * tone;
+  const b = pal.main[2] + (pal.alt[2] - pal.main[2]) * tone;
+  return [
+    Math.round(r + (pal.core[0] - r) * brighten),
+    Math.round(g + (pal.core[1] - g) * brighten),
+    Math.round(b + (pal.core[2] - b) * brighten)
+  ];
+}
+
+const nebulaState = { raf: null, startTime: performance.now(), clouds: {} };
+
+function getSeatCloud(slot) {
+  if (!nebulaState.clouds[slot]) {
+    const n = 1080; // Dense organic coverage across each trapezoid seat
+    const arr = new Array(n);
+    for (let i = 0; i < n; i++) {
+      const z = Math.random();
+      arr[i] = {
+        u: Math.random(),
+        z,
+        off: randGauss() * 0.145,
+        offTight: randGauss() * 0.085,
+        drift: 0.012 + Math.random() * 0.026,
+        size: 0.8 + Math.random() * 1.8,
+        tone: Math.random(),
+        phase: Math.random() * Math.PI * 2
+      };
+    }
+    nebulaState.clouds[slot] = arr;
+  }
+  return nebulaState.clouds[slot];
+}
+
+function drawParticleWaveForSeat(canvas, slot, t) {
+  const W = 420;
+  const H = 420;
+  if (canvas.width !== W || canvas.height !== H) {
+    canvas.width = W;
+    canvas.height = H;
+  }
+  const ctx = canvas.getContext('2d');
+  const pal = PARTICLE_PAL[slot];
+  const style = (G && G.rules && G.rules.riichiFxStyle) || 'bokeh';
+  const cloud = getSeatCloud(slot);
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = pal.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Orient coordinate space into the seat's bottom outer trapezoid band
+  ctx.translate(W / 2, H / 2);
+  if (slot === 1) ctx.rotate(-Math.PI / 2);
+  else if (slot === 2) ctx.rotate(Math.PI);
+  else if (slot === 3) ctx.rotate(Math.PI / 2);
+
+  // Target trapezoid band: x in [-210, 210], y in [55, 208]
+  const bandCenterY = 132;
+  const bandSpanH = 170;
+
+  ctx.globalCompositeOperation = 'lighter';
+
+  for (let i = 0; i < cloud.length; i++) {
+    const p = cloud[i];
+    let x = 0, y = 0, rad = p.size, a = 0.2, bright = 0.2;
+
+    if (style === 'diagonal') {
+      // #5 斜向银河星带 (expanded vertically to richly cover the trapezoid)
+      const u = (p.u + t * p.drift) % 1;
+      x = (u - 0.5) * 440;
+      const diag = (u - 0.5) * 72;
+      const sway = Math.sin(u * Math.PI * 2.3 + t * 0.85) * 18;
+      y = bandCenterY + diag + sway + p.off * bandSpanH;
+      const density = Math.exp(-Math.pow(p.off / 0.13, 2));
+      a = (0.14 + 0.62 * density) * (0.72 + 0.28 * Math.sin(t * 2.1 + p.phase));
+      rad = p.size * (0.85 + 0.45 * density);
+      bright = density * 0.45;
+    } else if (style === 'tide') {
+      // #6 微粒潮汐散点 (gentle breathing scatter across the full trapezoid)
+      const u = (p.u + t * p.drift * 0.72) % 1;
+      x = (u - 0.5) * 440;
+      const breathe = 0.78 + 0.42 * Math.sin(t * 1.15 + u * Math.PI * 2);
+      y = bandCenterY + p.off * bandSpanH * 1.15 * breathe;
+      const density = Math.exp(-Math.pow(p.off / 0.15, 2));
+      a = (0.16 + 0.58 * density) * (0.7 + 0.3 * Math.sin(t * 2.0 + p.phase));
+      rad = p.size * (0.82 + 0.48 * density);
+      bright = density * 0.42;
+    } else {
+      // #3 景深散景海浪 (default: dense bokeh foreground, sharp bright focal crest, soft far fade)
+      const u = (p.u + t * p.drift * (1.22 - p.z * 0.6)) % 1;
+      x = (u - 0.5) * 440;
+      const wave = Math.sin(u * Math.PI * 2.0 + t * 0.75 + p.z * 2.1) * (32 - p.z * 14);
+      const spread = (p.z - 0.42) * 142;
+      y = bandCenterY + wave + spread + p.offTight * 115;
+      const focus = Math.exp(-Math.pow((p.z - 0.42) / 0.21, 2));
+      rad = p.z < 0.28 ? (2.4 + (0.28 - p.z) * 12) : (0.9 + 1.35 * focus);
+      a = (p.z < 0.28 ? 0.18 + 0.12 * focus : 0.14 + 0.68 * focus) * (0.76 + 0.24 * Math.sin(t * 1.85 + p.phase));
+      bright = focus * 0.48;
+    }
+
+    if (y < 40 || y > 220) continue;
+    const [r, g, b] = pColorMix(pal, p.tone, bright);
+    ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(x, y, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function tickNebula() {
+  if (!G || !document.getElementById('view-table') || document.getElementById('view-table').classList.contains('hidden')) {
+    nebulaState.raf = null;
+    return;
+  }
+  const activeRiichiSlots = G.players.filter(p => p.riichi).map(p => p.slot);
+  if (activeRiichiSlots.length === 0) {
+    nebulaState.raf = null;
+    return;
+  }
+  const t = (performance.now() - nebulaState.startTime) * 0.001;
+  activeRiichiSlots.forEach(slot => {
+    const canvas = document.querySelector(`.riichi-nebula[data-nebula="${slot}"]`);
+    if (canvas) drawParticleWaveForSeat(canvas, slot, t);
+  });
+  nebulaState.raf = requestAnimationFrame(tickNebula);
+}
+
+function syncNebulaLoop() {
+  if (!G) return;
+  const anyRiichi = G.players.some(p => p.riichi);
+  if (anyRiichi && !nebulaState.raf) {
+    nebulaState.raf = requestAnimationFrame(tickNebula);
+  }
+}
+
+function openSelectPicker(title, options, currentVal, onPick) {
+  const ov = document.getElementById('select-overlay');
+  ov.innerHTML = `
+    <div class="sheet" style="gap:10px">
+      <h2><span>${escapeHtml(title)}</span><button class="icon-pill" id="sp-close">关闭</button></h2>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${options.map(opt => `
+          <button type="button" class="select-option-btn ${String(opt.value) === String(currentVal) ? 'selected' : ''}" data-sp-val="${escapeHtml(opt.value)}">
+            <span>${escapeHtml(opt.label)}</span>
+            <span>${String(opt.value) === String(currentVal) ? '✓' : ''}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  ov.classList.remove('hidden');
+  const close = () => {
+    ov.classList.add('closing');
+    setTimeout(() => { ov.classList.add('hidden'); ov.classList.remove('closing'); ov.innerHTML = ''; }, 130);
+  };
+  document.getElementById('sp-close').onclick = close;
+  ov.onclick = e => { if (e.target === ov) close(); };
+  ov.querySelectorAll('[data-sp-val]').forEach(btn => {
+    btn.onclick = () => {
+      close();
+      if (onPick) onPick(btn.dataset.spVal);
+    };
+  });
+}
+
+function makeSelectHtml(id, options, currentVal) {
+  const found = options.find(o => String(o.value) === String(currentVal)) || options[0];
+  return `
+    <input type="hidden" id="${id}" value="${escapeHtml(found ? found.value : '')}">
+    <button type="button" class="select-trigger" id="${id}-btn">
+      <span id="${id}-lbl">${escapeHtml(found ? found.label : '')}</span>
+      <span class="chev">▾</span>
+    </button>
+  `;
+}
+
+function bindCustomSelect(id, title, options, onChange) {
+  const btn = document.getElementById(`${id}-btn`);
+  const inp = document.getElementById(id);
+  const lbl = document.getElementById(`${id}-lbl`);
+  if (!btn || !inp || !lbl) return;
+  btn.onclick = () => {
+    openSelectPicker(title, options, inp.value, val => {
+      inp.value = val;
+      const found = options.find(o => String(o.value) === String(val));
+      if (found) lbl.textContent = found.label;
+      if (onChange) onChange(val);
+    });
+  };
+}
+
 function showView(id) {
   ['view-home', 'view-table', 'view-result', 'view-history'].forEach(v => {
-    document.getElementById(v).classList.toggle('hidden', v !== id);
+    const node = document.getElementById(v);
+    if (v === id) {
+      node.classList.remove('hidden', 'entering');
+      void node.offsetWidth;
+      node.classList.add('entering');
+    } else {
+      node.classList.add('hidden');
+      node.classList.remove('entering');
+    }
   });
   if (id === 'view-home') refreshHomeSummary();
 }
 
 function refreshHomeSummary() {
-  const r4 = savedRules[4], r3 = savedRules[3];
-  document.getElementById('summary-4').textContent =
-    `${r4.startPoints}点起 · ${r4.returnPoints}返点 · 马[${r4.uma.join('/')}]`;
-  document.getElementById('summary-3').textContent =
-    `${r3.startPoints}点起 · ${r3.returnPoints}返点 · 马[${r3.uma.join('/')}]`;
+  const shortLen = { east: '东', south: '南', full: '全' };
+  document.getElementById('title-4').textContent = `四人${shortLen[savedRules[4].gameLength] || '南'}`;
+  document.getElementById('title-3').textContent = `三人${shortLen[savedRules[3].gameLength] || '南'}`;
+  document.getElementById('summary-4').textContent = getRuleSummaryText(savedRules[4]);
+  document.getElementById('summary-3').textContent = getRuleSummaryText(savedRules[3]);
 
   document.getElementById('history-count-label').textContent = `${gameHistoryList.length} 场 ›`;
 
@@ -706,6 +1211,7 @@ function refreshHomeSummary() {
   if (savedGame && savedGame.G && !savedGame.G.ended) {
     resumeBtn.classList.remove('hidden');
     const g = savedGame.G;
+    g.rules = normalizeRules(g.rules, g.mode);
     document.getElementById('resume-desc').textContent =
       `${g.mode === 4 ? '四麻' : '三麻'} · ${getRoundTitle(g)} · ${g.honba}本场`;
   } else {
@@ -717,6 +1223,7 @@ document.getElementById('btn-resume').onclick = () => {
   const saved = loadStorage('rm_current_game_v5', null);
   if (saved && saved.G) {
     G = saved.G;
+    G.rules = normalizeRules(G.rules, G.mode);
     undoStack = saved.undoStack || [];
     uiMode = 'normal';
     showView('view-table');
@@ -735,104 +1242,418 @@ document.getElementById('btn-open-history').onclick = () => openHistoryView();
 // 3. RULES SETTINGS MODAL
 // ==========================================
 function openRulesModal(mode, inGame = false) {
-  const r = inGame ? G.rules : savedRules[mode];
-  const umaPresets = mode === 4
-    ? [
-        { label: '+0 / +10 / +0 / -10 (抵消Oka · 无头名赏)', val: [0, 10, 0, -10] },
-        { label: '+0 / +10 / +0 / -20 (抵消Oka · 强避四)', val: [0, 10, 0, -20] },
-        { label: '+15 / +5 / -5 / -15 (雀魂友人场含+20 Oka)', val: [15, 5, -5, -15] },
-        { label: '+30 / +10 / -10 / -30 (M规)', val: [30, 10, -10, -30] },
-        { label: '0 / 0 / 0 / 0 (仅Oka无马)', val: [0, 0, 0, 0] }
-      ]
-    : [
-        { label: '+5 / +5 / -10 (抵消Oka · 无头名赏)', val: [5, 5, -10] },
-        { label: '+0 / +5 / -5 (抵消Oka · 温和)', val: [0, 5, -5] },
-        { label: '+15 / 0 / -15 (雀魂友人场含+15 Oka)', val: [15, 0, -15] },
-        { label: '0 / 0 / 0 (仅Oka无马)', val: [0, 0, 0] }
-      ];
-  const curUmaStr = JSON.stringify(r.uma);
+  const r = normalizeRules(inGame ? G.rules : savedRules[mode], mode);
+  const presets = PT_PRESETS[mode];
+  const def = DEFAULT_RULES[mode];
+
+  const stepperHtml = (id, val, step, min = '') => `
+    <div class="num-stepper">
+      <button type="button" class="step-btn" data-step-target="${id}" data-step-delta="-${step}">−</button>
+      <input type="number" id="${id}" step="${step}" ${min !== '' ? `min="${min}"` : ''} value="${val}">
+      <button type="button" class="step-btn" data-step-target="${id}" data-step-delta="${step}">+</button>
+    </div>
+  `;
 
   const html = `
     <div class="sheet">
-      <h2><span>${mode === 4 ? '四麻' : '三麻'}规则设置</span><button class="icon-pill" id="m-close">关闭</button></h2>
-      <div class="sub">默认保留 ${r.returnPoints} 返点以支持正常西入，并通过顺位马点抵消 Oka（头名赏），实现同分时无头名赏偏斜。</div>
+      <h2>
+        <span>${mode === 4 ? '四麻' : '三麻'}规则设置</span>
+        <button class="icon-pill" id="m-close">关闭</button>
+      </h2>
+      ${inGame ? `<button class="btn-secondary" id="cfg-open-adjust">⚙ 高级局面与点数调节</button>` : ''}
+
+      <div class="section-title">对局流程</div>
+      <div class="field-row">
+        <div class="field">
+          <label>对局长度</label>
+${makeSelectHtml('cfg-len', [
+      { value: 'east', label: '东风战' },
+      { value: 'south', label: '半庄战' },
+      { value: 'full', label: '全庄战' }
+    ], r.gameLength)}
+        </div>
+        <div class="field">
+          <label>连庄规则</label>
+${makeSelectHtml('cfg-renchan', [
+      { value: 'none', label: '不连庄' },
+      { value: 'win', label: '和牌连庄' },
+      { value: 'tenpai', label: '听牌连庄' },
+      { value: 'always', label: '恒连庄' }
+    ], r.renchanMode)}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>加时赛规则</label>
+${makeSelectHtml('cfg-ext', [
+      { value: 'none', label: '无加时赛' },
+      { value: 'sudden_death', label: '即死加时' },
+      { value: 'renchan_sudden_death', label: '连庄优先即死' },
+      { value: 'one_more_round', label: '加打一圈' }
+    ], r.extensionMode)}
+      </div>
+
+      <div class="toggle-row" id="tg-force-renchan">
+        <span>末局庄家强制连庄</span>
+        <div class="switch ${r.dealerLastForceRenchan ? 'on' : ''}"></div>
+      </div>
+
+      <details class="info-fold">
+        <summary>查看流程规则说明</summary>
+        <div class="fold-body">
+          <span>• <strong>连庄优先即死</strong>：加时赛中若庄家满足连庄且并非一位，即使场上已有玩家达标，也优先连庄继续。</span>
+          <span>• <strong>末局庄家强制连庄</strong>：关闭时（默认），末局庄家为一位且达标即结束对局。</span>
+        </div>
+      </details>
+
+      <div class="section-title">点数与场棒</div>
       <div class="field">
         <label>起始点数</label>
-        <input type="number" id="cfg-start" step="1000" value="${r.startPoints}">
+        ${stepperHtml('cfg-start', r.startPoints, 1000)}
       </div>
       <div class="field">
-        <label>返点 (西入达标线 / 雀魂四麻30000 · 三麻40000)</label>
-        <input type="number" id="cfg-return" step="1000" value="${r.returnPoints}">
+        <label>立直棒点数</label>
+        ${stepperHtml('cfg-riichi', r.riichiCost, 100, 0)}
       </div>
       <div class="field">
-        <label>顺位马点 (Uma)</label>
-        <select id="cfg-uma">
-          ${umaPresets.map(p => `<option value='${JSON.stringify(p.val)}' ${JSON.stringify(p.val) === curUmaStr ? 'selected' : ''}>${p.label}</option>`).join('')}
-        </select>
+        <label>本场棒点数</label>
+        ${stepperHtml('cfg-honba', r.honbaPoints, 100, 0)}
+        <small id="cfg-honba-hint">荣和+${r.honbaPoints} · 自摸每家+${Math.round(r.honbaPoints / (mode - 1))}</small>
       </div>
-      <div class="toggle-row" id="tg-west">
-        <span>西入后达标即死</span>
-        <div class="switch ${r.westSuddenDeath ? 'on' : ''}"></div>
+      <div class="field">
+        <label>不听罚符总额</label>
+        ${stepperHtml('cfg-noten', r.notenPenaltyTotal, 500, 0)}
       </div>
+
+      <div class="section-title">终局与特殊规则</div>
+      <div class="toggle-row" id="tg-top-enable">
+        <span>启用一位达标线</span>
+        <div class="switch ${r.enableTopTarget ? 'on' : ''}"></div>
+      </div>
+      <div class="field-indent ${r.enableTopTarget ? '' : 'hidden'}" id="wrap-top-target">
+        <div class="field">
+          <label>一位达标点数</label>
+          ${stepperHtml('cfg-top-target', r.topTarget, 1000)}
+        </div>
+      </div>
+
       <div class="toggle-row" id="tg-bust">
-        <span>击飞 (负分) 立即结束</span>
+        <span>击飞结束</span>
         <div class="switch ${r.bustEnds ? 'on' : ''}"></div>
       </div>
-      <div class="toggle-row" id="tg-al">
-        <span>末庄一位和牌/听牌直接终局</span>
-        <div class="switch ${r.allLastDealerTopEnds ? 'on' : ''}"></div>
+      <div class="field-indent ${r.bustEnds ? '' : 'hidden'}" id="wrap-bust-line">
+        <div class="field">
+          <label>击飞线（低于此分数击飞）</label>
+          ${stepperHtml('cfg-bust-line', r.bustLine, 100)}
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>终局余留场供</label>
+${makeSelectHtml('cfg-leftover-pot', [
+      { value: 'to_top', label: '归一位所有' },
+      { value: 'void', label: '作废不计入' }
+    ], r.leftoverPotRule)}
+        </div>
+        <div class="field">
+          <label>同点顺位判定</label>
+${makeSelectHtml('cfg-tie-break', [
+      { value: 'seat', label: '按起家顺位' },
+      { value: 'split', label: '平分马点与Oka' }
+    ], r.tieBreakMode)}
+        </div>
+      </div>
+
+      <div class="field">
+        <label>错和默认罚 PT</label>
+        ${stepperHtml('cfg-chombo-pt', r.chomboPtPenalty, 5, 0)}
+      </div>
+
+      <div class="toggle-row" id="tg-neg-riichi">
+        <span>允许负分立直</span>
+        <div class="switch ${r.allowNegativeRiichi ? 'on' : ''}"></div>
+      </div>
+      <div class="field">
+        <label>立直粒子动效</label>
+        ${makeSelectHtml('cfg-riichi-fx', [
+          { value: 'bokeh', label: '景深散景海浪' },
+          { value: 'diagonal', label: '斜向银河星带' },
+          { value: 'tide', label: '微粒潮汐散点' }
+        ], r.riichiFxStyle || 'bokeh')}
+      </div>
+      <div class="toggle-row" id="tg-headbump">
+        <span>头跳（仅计逆时针最近和牌家）</span>
+        <div class="switch ${r.headBump ? 'on' : ''}"></div>
       </div>
       ${mode === 3 ? `
       <div class="toggle-row" id="tg-tsumoloss">
-        <span>三麻自摸损 (雀魂标准)</span>
+        <span>三麻自摸损</span>
         <div class="switch ${r.tsumoLoss ? 'on' : ''}"></div>
       </div>` : ''}
+
+      <div class="section-title">PT 结算方案</div>
+      <div class="field">
+        <label>方案选择</label>
+${makeSelectHtml('cfg-pt-preset', Object.entries(presets).map(([k, v]) => ({ value: k, label: v.label })), r.ptPreset)}
+        <small id="pt-formula-desc"></small>
+      </div>
+
+      <div class="field-indent ${r.ptPreset === 'custom' ? '' : 'hidden'}" id="wrap-pt-custom">
+        <div class="field-row">
+          <div class="field">
+            <label>PT 基准点</label>
+${makeSelectHtml('cfg-pt-basemode', [
+      { value: 'start', label: '同起始点' },
+      { value: 'custom', label: '自定义返点' }
+    ], r.ptBaseMode)}
+          </div>
+          <div class="field ${r.ptBaseMode === 'custom' ? '' : 'hidden'}" id="wrap-pt-ret">
+            <label>PT 返点数</label>
+            <input type="number" id="cfg-pt-ret" step="1000" value="${r.ptReturnPoints}">
+          </div>
+        </div>
+        <div class="toggle-row" id="tg-pt-oka">
+          <span>计算 Oka（头名赏）</span>
+          <div class="switch ${r.ptOkaEnabled ? 'on' : ''}"></div>
+        </div>
+        <div class="field">
+          <label>顺位马点（1位 → ${mode}位）</label>
+          <div class="field-row" style="grid-template-columns:repeat(${mode},1fr)">
+            ${Array.from({ length: mode }, (_, i) => `<input type="number" class="cfg-uma-inp" data-idx="${i}" step="1" value="${r.uma[i] ?? 0}">`).join('')}
+          </div>
+        </div>
+        <div class="field">
+          <label>取整方式</label>
+${makeSelectHtml('cfg-pt-round', [
+      { value: 'ceil', label: '向上取整' },
+      { value: 'decimal1', label: '保留1位小数' },
+      { value: 'round', label: '四舍五入' },
+      { value: 'round56', label: '五舍六入' }
+    ], r.ptRounding)}
+        </div>
+      </div>
+
       <div class="btn-row">
         <button class="btn-secondary" id="cfg-reset">恢复默认</button>
         <button class="btn-primary" id="cfg-save">保存规则</button>
       </div>
     </div>
   `;
+  if (modalCloseTimer) { clearTimeout(modalCloseTimer); modalCloseTimer = null; }
   const ov = document.getElementById('modal-overlay');
+  ov.classList.remove('closing');
   ov.innerHTML = html;
   ov.classList.remove('hidden');
 
+  if (inGame) {
+    document.getElementById('cfg-open-adjust').onclick = () => {
+      closeModal(true);
+      openAdvancedAdjustModal();
+    };
+  }
+
   const toggles = {
-    westSuddenDeath: r.westSuddenDeath,
+    dealerLastForceRenchan: r.dealerLastForceRenchan,
+    enableTopTarget: r.enableTopTarget,
     bustEnds: r.bustEnds,
-    allLastDealerTopEnds: r.allLastDealerTopEnds,
-    tsumoLoss: r.tsumoLoss
+    allowNegativeRiichi: r.allowNegativeRiichi,
+    headBump: r.headBump,
+    tsumoLoss: r.tsumoLoss,
+    ptOkaEnabled: r.ptOkaEnabled
   };
-  const bindToggle = (id, key) => {
+
+  const bindToggle = (id, key, onChange) => {
     const el = document.getElementById(id);
     if (!el) return;
     el.onclick = () => {
       toggles[key] = !toggles[key];
       el.querySelector('.switch').classList.toggle('on', toggles[key]);
+      if (onChange) onChange(toggles[key]);
     };
   };
-  bindToggle('tg-west', 'westSuddenDeath');
-  bindToggle('tg-bust', 'bustEnds');
-  bindToggle('tg-al', 'allLastDealerTopEnds');
+  bindToggle('tg-force-renchan', 'dealerLastForceRenchan');
+  bindToggle('tg-top-enable', 'enableTopTarget', on => {
+    document.getElementById('wrap-top-target').classList.toggle('hidden', !on);
+  });
+  bindToggle('tg-bust', 'bustEnds', on => {
+    document.getElementById('wrap-bust-line').classList.toggle('hidden', !on);
+  });
+  bindToggle('tg-neg-riichi', 'allowNegativeRiichi');
+  bindToggle('tg-headbump', 'headBump');
   bindToggle('tg-tsumoloss', 'tsumoLoss');
+  bindToggle('tg-pt-oka', 'ptOkaEnabled', updatePtDesc);
+
+  function updatePtDesc() {
+    const pKey = document.getElementById('cfg-pt-preset').value;
+    const isCustom = pKey === 'custom';
+    document.getElementById('wrap-pt-custom').classList.toggle('hidden', !isCustom);
+    const p = isCustom ? {
+      ptBaseMode: document.getElementById('cfg-pt-basemode').value,
+      ptReturnPoints: parseInt(document.getElementById('cfg-pt-ret').value, 10) || def.topTarget,
+      ptOkaEnabled: toggles.ptOkaEnabled,
+      uma: [...document.querySelectorAll('.cfg-uma-inp')].map(el => Number(el.value) || 0),
+      ptRounding: document.getElementById('cfg-pt-round').value
+    } : presets[pKey];
+    const roundLabel = { ceil: '向上取整', decimal1: '保留1位小数', round: '四舍五入', round56: '五舍六入' }[p.ptRounding];
+    const baseTxt = p.ptBaseMode === 'start' ? '起始点' : `${p.ptReturnPoints}`;
+    document.getElementById('pt-formula-desc').textContent =
+      `公式：(结算点 - ${baseTxt}) / 1000${p.ptOkaEnabled ? ' + Oka(1位)' : ''} + 马点[${p.uma.join('/')}]，${roundLabel}`;
+  }
+
+  bindCustomSelect('cfg-len', '对局长度', [
+    { value: 'east', label: '东风战' },
+    { value: 'south', label: '半庄战' },
+    { value: 'full', label: '全庄战' }
+  ]);
+  bindCustomSelect('cfg-renchan', '连庄规则', [
+    { value: 'none', label: '不连庄' },
+    { value: 'win', label: '和牌连庄' },
+    { value: 'tenpai', label: '听牌连庄' },
+    { value: 'always', label: '恒连庄' }
+  ]);
+  bindCustomSelect('cfg-ext', '加时赛规则', [
+    { value: 'none', label: '无加时赛' },
+    { value: 'sudden_death', label: '即死加时' },
+    { value: 'renchan_sudden_death', label: '连庄优先即死' },
+    { value: 'one_more_round', label: '加打一圈' }
+  ]);
+  bindCustomSelect('cfg-leftover-pot', '终局余留场供', [
+    { value: 'to_top', label: '归一位所有' },
+    { value: 'void', label: '作废不计入' }
+  ]);
+  bindCustomSelect('cfg-riichi-fx', '立直粒子动效', [
+    { value: 'bokeh', label: '景深散景海浪' },
+    { value: 'diagonal', label: '斜向银河星带' },
+    { value: 'tide', label: '微粒潮汐散点' }
+  ]);
+  bindCustomSelect('cfg-tie-break', '同点顺位判定', [
+    { value: 'seat', label: '按起家顺位' },
+    { value: 'split', label: '平分马点与Oka' }
+  ]);
+  bindCustomSelect('cfg-pt-preset', 'PT 结算方案', Object.entries(presets).map(([k, v]) => ({ value: k, label: v.label })), key => {
+    const p = presets[key];
+    if (key !== 'custom') {
+      document.getElementById('cfg-pt-basemode').value = p.ptBaseMode;
+      document.getElementById('cfg-pt-basemode-lbl').textContent = p.ptBaseMode === 'custom' ? '自定义返点' : '同起始点';
+      document.getElementById('cfg-pt-ret').value = p.ptReturnPoints;
+      toggles.ptOkaEnabled = p.ptOkaEnabled;
+      document.querySelector('#tg-pt-oka .switch').classList.toggle('on', p.ptOkaEnabled);
+      document.querySelectorAll('.cfg-uma-inp').forEach((inp, idx) => { inp.value = p.uma[idx] ?? 0; });
+      const rMap = { ceil: '向上取整', decimal1: '保留1位小数', round: '四舍五入', round56: '五舍六入' };
+      document.getElementById('cfg-pt-round').value = p.ptRounding;
+      document.getElementById('cfg-pt-round-lbl').textContent = rMap[p.ptRounding] || '保留1位小数';
+      document.getElementById('wrap-pt-ret').classList.toggle('hidden', p.ptBaseMode !== 'custom');
+    }
+    updatePtDesc();
+  });
+  bindCustomSelect('cfg-pt-basemode', 'PT 基准点', [
+    { value: 'start', label: '同起始点' },
+    { value: 'custom', label: '自定义返点' }
+  ], val => {
+    document.getElementById('wrap-pt-ret').classList.toggle('hidden', val !== 'custom');
+    updatePtDesc();
+  });
+  bindCustomSelect('cfg-pt-round', '取整方式', [
+    { value: 'ceil', label: '向上取整' },
+    { value: 'decimal1', label: '保留1位小数' },
+    { value: 'round', label: '四舍五入' },
+    { value: 'round56', label: '五舍六入' }
+  ], updatePtDesc);
+  document.getElementById('cfg-honba').oninput = e => {
+    const val = Math.max(0, parseInt(e.target.value, 10) || 0);
+    document.getElementById('cfg-honba-hint').textContent = `荣和+${val} · 自摸每家+${Math.round(val / (mode - 1))}`;
+  };
+  document.querySelectorAll('[data-step-target]').forEach(btn => {
+    btn.onclick = () => {
+      const target = document.getElementById(btn.dataset.stepTarget);
+      if (!target) return;
+      const cur = parseInt(target.value, 10) || 0;
+      const delta = parseInt(btn.dataset.stepDelta, 10) || 0;
+      const minAttr = target.getAttribute('min');
+      let next = cur + delta;
+      if (minAttr !== null && minAttr !== '') next = Math.max(Number(minAttr), next);
+      target.value = next;
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+  });
+  document.getElementById('cfg-pt-ret').oninput = updatePtDesc;
+
+  document.querySelectorAll('.cfg-uma-inp').forEach(inp => inp.oninput = updatePtDesc);
+  updatePtDesc();
 
   document.getElementById('m-close').onclick = closeModal;
   document.getElementById('cfg-reset').onclick = () => {
-    const def = JSON.parse(JSON.stringify(DEFAULT_RULES[mode]));
-    if (inGame) { G.rules = def; persistGame(); }
-    else { savedRules[mode] = def; saveStorage('rm_rules_v5', savedRules); }
+    const fresh = JSON.parse(JSON.stringify(DEFAULT_RULES[mode]));
+    if (inGame) {
+      pushUndo();
+      G.rules = fresh;
+      if (G.rules.renchanMode === 'none') G.honba = 0;
+      persistGame();
+      renderTable();
+    } else {
+      savedRules[mode] = fresh;
+      saveStorage('rm_rules_v6', savedRules);
+    }
     closeModal();
     refreshHomeSummary();
     showToast('已恢复默认规则');
   };
   document.getElementById('cfg-save').onclick = () => {
-    const sp = Math.max(1000, parseInt(document.getElementById('cfg-start').value, 10) || r.startPoints);
-    const rp = Math.max(sp, parseInt(document.getElementById('cfg-return').value, 10) || r.returnPoints);
-    const uma = JSON.parse(document.getElementById('cfg-uma').value);
-    const oka = ((rp - sp) * mode) / 1000;
-    const updated = { ...r, startPoints: sp, returnPoints: rp, uma, oka, ...toggles };
-    if (inGame) { G.rules = updated; persistGame(); }
-    else { savedRules[mode] = updated; saveStorage('rm_rules_v5', savedRules); }
+    const sp = parseInt(document.getElementById('cfg-start').value, 10);
+    const rc = parseInt(document.getElementById('cfg-riichi').value, 10);
+    const hb = parseInt(document.getElementById('cfg-honba').value, 10);
+    const nt = parseInt(document.getElementById('cfg-noten').value, 10);
+    const tt = parseInt(document.getElementById('cfg-top-target').value, 10);
+    const bl = parseInt(document.getElementById('cfg-bust-line').value, 10);
+
+    const ptPreset = document.getElementById('cfg-pt-preset').value;
+    const presetCfg = presets[ptPreset];
+    const isCustomPt = ptPreset === 'custom';
+    const uma = isCustomPt
+      ? [...document.querySelectorAll('.cfg-uma-inp')].map(el => Number(el.value) || 0)
+      : [...presetCfg.uma];
+
+    const updated = {
+      ...r,
+      mode,
+      gameLength: document.getElementById('cfg-len').value,
+      renchanMode: document.getElementById('cfg-renchan').value,
+      extensionMode: document.getElementById('cfg-ext').value,
+      dealerLastForceRenchan: toggles.dealerLastForceRenchan,
+      startPoints: Number.isFinite(sp) ? sp : r.startPoints,
+      riichiCost: Number.isFinite(rc) && rc >= 0 ? rc : r.riichiCost,
+      honbaPoints: Number.isFinite(hb) && hb >= 0 ? hb : r.honbaPoints,
+      notenPenaltyTotal: Number.isFinite(nt) && nt >= 0 ? nt : r.notenPenaltyTotal,
+      enableTopTarget: toggles.enableTopTarget,
+      topTarget: Number.isFinite(tt) ? tt : r.topTarget,
+      allowNegativeRiichi: toggles.allowNegativeRiichi,
+      bustEnds: toggles.bustEnds,
+      bustLine: Number.isFinite(bl) ? bl : 0,
+      tsumoLoss: mode === 3 ? toggles.tsumoLoss : false,
+      headBump: toggles.headBump,
+      leftoverPotRule: document.getElementById('cfg-leftover-pot').value,
+      tieBreakMode: document.getElementById('cfg-tie-break').value,
+      chomboPtPenalty: Math.max(0, parseInt(document.getElementById('cfg-chombo-pt').value, 10) || 0),
+      riichiFxStyle: document.getElementById('cfg-riichi-fx').value || 'bokeh',
+      ptPreset,
+      ptBaseMode: isCustomPt ? document.getElementById('cfg-pt-basemode').value : presetCfg.ptBaseMode,
+      ptReturnPoints: isCustomPt ? (parseInt(document.getElementById('cfg-pt-ret').value, 10) || def.topTarget) : presetCfg.ptReturnPoints,
+      ptOkaEnabled: isCustomPt ? toggles.ptOkaEnabled : presetCfg.ptOkaEnabled,
+      uma,
+      ptRounding: isCustomPt ? document.getElementById('cfg-pt-round').value : presetCfg.ptRounding
+    };
+
+    if (inGame) {
+      pushUndo();
+      G.rules = updated;
+      if (G.rules.renchanMode === 'none') G.honba = 0;
+      persistGame();
+      renderTable();
+    } else {
+      savedRules[mode] = updated;
+      saveStorage('rm_rules_v6', savedRules);
+    }
     closeModal();
     refreshHomeSummary();
     showToast('规则已保存');
@@ -847,6 +1668,8 @@ function openSetupModal(mode) {
   const defaults = DEFAULT_NAMES[mode];
   const playerLetters = ['玩家A', '玩家B', '玩家C', '玩家D'];
   const windLabels = mode === 4 ? ['东风', '南风', '西风', '北风'] : ['东风', '南风', '西风'];
+  let chosenEmptySlot = loadStorage('rm_empty_slot_3p', 2);
+  if (![0, 1, 2, 3].includes(chosenEmptySlot)) chosenEmptySlot = 2;
 
   const html = `
     <div class="sheet">
@@ -857,12 +1680,17 @@ function openSetupModal(mode) {
           <input type="text" class="setup-name" data-idx="${i}" value="${escapeHtml(prevNames[i] || '')}" maxlength="12" placeholder="${defName}">
         </div>
       `).join('')}
+      ${mode === 3 ? `
+      <div class="field">
+        <label>三麻空缺方位：当前【${SLOT_DIR_LABELS[chosenEmptySlot]}】</label>
+        <div class="hint-text">进入对局风盘后，可直接点击任意风区确认或更改空缺位。</div>
+      </div>` : ''}
       <div class="field">
         <label>风位与起庄分配</label>
-        <select id="setup-seat-mode">
-          <option value="random">纯随机摸风并随机起庄</option>
-          <option value="fixed">指定风位（按输入顺序东→南→西${mode === 4 ? '→北' : ''}）</option>
-        </select>
+${makeSelectHtml('setup-seat-mode', [
+      { value: 'random', label: '纯随机摸风并随机起庄' },
+      { value: 'fixed', label: `指定风位（东→南→西${mode === 4 ? '→北' : ''}）` }
+    ], 'random')}
       </div>
       <div class="btn-row">
         <button class="btn-primary" id="setup-go">开始对局</button>
@@ -873,22 +1701,35 @@ function openSetupModal(mode) {
   ov.innerHTML = html;
   ov.classList.remove('hidden');
 
+
+
+  bindCustomSelect('setup-seat-mode', '风位与起庄分配', [
+    { value: 'random', label: '纯随机摸风并随机起庄' },
+    { value: 'fixed', label: `指定风位（东→南→西${mode === 4 ? '→北' : ''}）` }
+  ]);
   document.getElementById('m-close').onclick = closeModal;
   document.getElementById('setup-go').onclick = () => {
     const inputs = [...document.querySelectorAll('.setup-name')];
     const rawEntered = inputs.map(inp => inp.value.trim());
     savedNames[mode] = rawEntered;
     saveStorage('rm_names_v5', savedNames);
+    if (mode === 3) saveStorage('rm_empty_slot_3p', chosenEmptySlot);
     const finalNames = rawEntered.map((v, i) => v || defaults[i]);
     const isRandom = document.getElementById('setup-seat-mode').value === 'random';
     closeModal();
-    startNewGame(mode, finalNames, isRandom);
+    startNewGame(mode, finalNames, isRandom, null, null, chosenEmptySlot);
+    if (mode === 3) {
+      pendingEmptySlot = chosenEmptySlot;
+      uiMode = 'pick_empty_slot';
+      renderTable();
+    }
   };
 }
 
-function startNewGame(mode, names, isRandom, rotatedPlayers = null) {
-  const rules = JSON.parse(JSON.stringify(savedRules[mode]));
-  const slotOrder = mode === 4 ? SLOT_ORDER_4 : SLOT_ORDER_3;
+function startNewGame(mode, names, isRandom, rotatedPlayers = null, overrideRules = null, emptySlot = 2) {
+  const rules = normalizeRules(overrideRules || savedRules[mode], mode);
+  const safeEmptySlot = mode === 3 ? ([0, 1, 2, 3].includes(emptySlot) ? emptySlot : 2) : null;
+  const slotOrder = getActiveSlots(mode, safeEmptySlot ?? 2);
   let players = [];
 
   if (rotatedPlayers) {
@@ -925,6 +1766,7 @@ function startNewGame(mode, names, isRandom, rotatedPlayers = null) {
     gameId: 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
     createdAt: Date.now(),
     mode,
+    emptySlot: safeEmptySlot,
     rules,
     players,
     round: 0,
@@ -932,6 +1774,7 @@ function startNewGame(mode, names, isRandom, rotatedPlayers = null) {
     pot: 0,
     centerAngle,
     windAngles,
+    ptPenalties: Array(mode).fill(0),
     ended: false,
     endReason: '',
     history: [
@@ -951,7 +1794,7 @@ function startNewGame(mode, names, isRandom, rotatedPlayers = null) {
 
 function continueSameWindsRotatedStarter() {
   const rotated = [...G.players.slice(1), G.players[0]];
-  startNewGame(G.mode, rotated.map(p => p.name), false, rotated);
+  startNewGame(G.mode, rotated.map(p => p.name), false, rotated, G.rules, G.emptySlot ?? 2);
 }
 
 // ==========================================
@@ -994,7 +1837,7 @@ function buildWindOrbiters() {
 
 function getRoundTitle(g = G) {
   const windIdx = Math.floor(g.round / g.mode);
-  const windChar = ROUND_NAMES[windIdx] || '西';
+  const windChar = ROUND_NAMES[windIdx] || ('返' + ROUND_NAMES[windIdx % 4]);
   const handNum = (g.round % g.mode) + 1;
   const cnNums = ['一', '二', '三', '四'];
   return `${windChar}${cnNums[handNum - 1] || handNum}局`;
@@ -1014,36 +1857,47 @@ function renderTable() {
 
   const roundTitle = getRoundTitle();
   document.getElementById('top-round-text').textContent = roundTitle;
-  document.getElementById('center-round').textContent = roundTitle;
-  document.getElementById('center-pot').textContent = String(Math.round(G.pot / 1000));
+  const crEl = document.getElementById('center-round');
+  crEl.textContent = roundTitle;
+  crEl.classList.toggle('is-long', roundTitle.length >= 4);
+  document.getElementById('center-pot').textContent = String(Number((G.pot / 1000).toFixed(2)));
   document.getElementById('center-honba').textContent = String(G.honba);
   document.getElementById('center-rotator').style.transform = `rotate(${G.centerAngle}deg)`;
 
+  const curDealerIdx = G.round % G.mode;
   for (let k = 0; k < G.mode; k++) {
     const orb = document.getElementById(`wind-orb-${k}`);
     if (!orb) continue;
+    const owner = G.players[(curDealerIdx + k) % G.mode];
     orb.style.transform = `rotate(${G.windAngles[k]}deg)`;
     orb.classList.toggle('dealer-east', k === 0);
+    const inner = orb.querySelector('.wind-orbiter-inner');
+    if (inner && owner) {
+      inner.classList.toggle('on-yellow', owner.riichi && owner.slot === 3);
+      inner.classList.toggle('on-red', owner.riichi && owner.slot === 2);
+    }
   }
 
   const isSelecting = uiMode !== 'normal';
-  const centerReady = uiMode === 'pick_ron_more' || uiMode === 'pick_draw_tenpai' || uiMode === 'pick_draw_nagashi';
+  const centerReady = uiMode === 'pick_ron_more' || uiMode === 'pick_draw_tenpai' || uiMode === 'pick_draw_nagashi' || uiMode === 'pick_empty_slot';
   document.getElementById('center-box').classList.toggle('settle-ready', centerReady);
-  document.getElementById('center-cta').classList.toggle('hidden', !centerReady);
+  const ctaEl = document.getElementById('center-cta');
+  ctaEl.classList.toggle('hidden', !centerReady);
+  ctaEl.textContent = uiMode === 'pick_empty_slot' ? '确认空缺位' : '点击完成结算';
   document.getElementById('stick-row-1k').classList.toggle('hidden', centerReady);
   document.getElementById('stick-row-100').classList.toggle('hidden', centerReady);
 
   document.getElementById('bottom-controls').classList.toggle('hidden', isSelecting);
   document.getElementById('select-controls').classList.toggle('hidden', !isSelecting);
   document.getElementById('btn-confirm-select').classList.toggle('hidden', !centerReady);
-  document.getElementById('nagashi-dealer-row').classList.toggle('hidden', uiMode !== 'pick_draw_nagashi');
+  document.getElementById('nagashi-dealer-row').classList.toggle('hidden', uiMode !== 'pick_draw_nagashi' || G.rules.renchanMode !== 'tenpai');
 
   const banner = document.getElementById('prompt-banner');
   banner.classList.toggle('alert', isSelecting);
   if (uiMode === 'normal') {
     banner.textContent = diffViewSlot !== null
       ? '正在显示点差 · 松手恢复'
-      : '点击自风立直 · 长按看点差 · 拖动快捷荣和/自摸';
+      : '点按立直 · 长按看点差 · 长按场风调节';
   } else if (uiMode === 'pick_ron_loser') {
     banner.textContent = '请点击【放铳家】风区';
   } else if (uiMode === 'pick_ron_winner') {
@@ -1057,18 +1911,30 @@ function renderTable() {
   } else if (uiMode === 'pick_draw_tenpai') {
     banner.textContent = '请点选【听牌家】 · 点中央场风完成流局结算';
   } else if (uiMode === 'pick_draw_nagashi') {
-    banner.textContent = '请点选【流局满贯家】 · 点中央场风完成结算';
+    banner.textContent = '点选流局满贯家 · 点中央结算';
+  } else if (uiMode === 'pick_empty_slot') {
+    banner.textContent = `点选空缺方位（当前：${SLOT_DIR_LABELS[pendingEmptySlot]}）· 点中央确认`;
   }
 
   const slots = [0, 1, 2, 3];
   slots.forEach(slot => {
     const el = document.querySelector(`.seat[data-slot="${slot}"]`);
     const found = getPlayerBySlot(slot);
-    el.classList.remove('riichi', 'selectable', 'disabled-seat', 'empty-seat', 'marked-tenpai', 'marked-nagashi', 'marked-won');
+    el.classList.remove('riichi', 'selectable', 'disabled-seat', 'empty-seat', 'marked-tenpai', 'marked-nagashi', 'marked-won', 'marked-empty');
+
+    if (uiMode === 'pick_empty_slot') {
+      const isMarkedEmpty = slot === pendingEmptySlot;
+      el.classList.add(isMarkedEmpty ? 'marked-empty' : 'selectable');
+      el.querySelector('.name').textContent = SLOT_DIR_LABELS[slot];
+      el.querySelector('.score').textContent = isMarkedEmpty ? '空缺' : '有人';
+      const tagEl = el.querySelector('.badge-tag');
+      tagEl.textContent = '空缺位';
+      return;
+    }
 
     if (!found) {
       el.classList.add('empty-seat');
-      el.querySelector('.name').textContent = G.mode === 3 ? '无北家' : '';
+      el.querySelector('.name').textContent = G.mode === 3 ? '空缺位' : '';
       el.querySelector('.score').textContent = '';
       return;
     }
@@ -1115,6 +1981,7 @@ function renderTable() {
       el.classList.add(disabled ? 'disabled-seat' : 'selectable');
     }
   });
+  syncNebulaLoop();
 }
 
 // ==========================================
@@ -1149,10 +2016,29 @@ boardEl.addEventListener('pointerdown', e => {
     if (uiMode === 'pick_ron_more') { settleRon(); return; }
     if (uiMode === 'pick_draw_tenpai') { settleDrawNormal(); return; }
     if (uiMode === 'pick_draw_nagashi') { settleDrawNagashi(); return; }
+    if (uiMode === 'pick_empty_slot') { commitEmptySlot(); return; }
+    if (uiMode === 'normal') {
+      const cBox = document.getElementById('center-box');
+      cBox.classList.add('pressing');
+      const timer = setTimeout(() => {
+        cBox.classList.remove('pressing');
+        if (pointerState && pointerState.isCenter) {
+          pointerState = null;
+          openAdvancedAdjustModal();
+        }
+      }, 420);
+      pointerState = { id: e.pointerId, isCenter: true, timer };
+      boardEl.setPointerCapture(e.pointerId);
+    }
     return;
   }
 
   if (hit.type !== 'seat') return;
+  if (uiMode === 'pick_empty_slot') {
+    pendingEmptySlot = hit.slot;
+    renderTable();
+    return;
+  }
   const found = getPlayerBySlot(hit.slot);
   if (!found) return;
 
@@ -1227,6 +2113,11 @@ boardEl.addEventListener('pointermove', e => {
 function endPointer(e, canceled = false) {
   if (!pointerState || pointerState.id !== e.pointerId) return;
   clearTimeout(pointerState.timer);
+  if (pointerState.isCenter) {
+    document.getElementById('center-box').classList.remove('pressing');
+    pointerState = null;
+    return;
+  }
   clearDragTargets();
   document.getElementById('drag-line').setAttribute('opacity', '0');
   document.getElementById('drag-dot').setAttribute('opacity', '0');
@@ -1266,20 +2157,21 @@ function toggleRiichi(slot) {
   const found = getPlayerBySlot(slot);
   if (!found) return;
   const { player } = found;
+  const cost = G.rules.riichiCost;
   if (!player.riichi) {
-    if (!G.rules.allowNegativeRiichi && player.score < 1000) {
-      showToast('点数不足 1000，无法立直');
+    if (!G.rules.allowNegativeRiichi && player.score < cost) {
+      showToast(`当前点数不足 ${cost}，无法立直`);
       return;
     }
     pushUndo();
     player.riichi = true;
-    player.score -= 1000;
-    G.pot += 1000;
+    player.score -= cost;
+    G.pot += cost;
   } else {
     pushUndo();
     player.riichi = false;
-    player.score += 1000;
-    G.pot = Math.max(0, G.pot - 1000);
+    player.score += cost;
+    G.pot = Math.max(0, G.pot - cost);
   }
   persistGame();
   renderTable();
@@ -1311,7 +2203,25 @@ document.getElementById('btn-confirm-select').onclick = () => {
   if (uiMode === 'pick_ron_more') settleRon();
   else if (uiMode === 'pick_draw_tenpai') settleDrawNormal();
   else if (uiMode === 'pick_draw_nagashi') settleDrawNagashi();
+  else if (uiMode === 'pick_empty_slot') commitEmptySlot();
 };
+
+function commitEmptySlot() {
+  if (G.mode !== 3) { uiMode = 'normal'; renderTable(); return; }
+  const nextSlots = getActiveSlots(3, pendingEmptySlot);
+  if (G.emptySlot !== pendingEmptySlot) {
+    pushUndo();
+    G.emptySlot = pendingEmptySlot;
+    G.players = G.players.map((p, i) => ({ ...p, slot: nextSlots[i] }));
+    G.centerAngle = SLOT_ANGLES[G.players[0].slot];
+    syncWindAngles(true);
+    saveStorage('rm_empty_slot_3p', pendingEmptySlot);
+    persistGame();
+  }
+  uiMode = 'normal';
+  renderTable();
+  showToast(`已设 ${SLOT_DIR_LABELS[pendingEmptySlot]} 为空缺位`);
+}
 document.getElementById('btn-ng-stay').onclick = () => {
   nagashiDealerStay = !nagashiDealerStay;
   const b = document.getElementById('btn-ng-stay');
@@ -1319,6 +2229,7 @@ document.getElementById('btn-ng-stay').onclick = () => {
   b.textContent = `庄家听牌连庄：${nagashiDealerStay ? '是' : '否'}`;
 };
 document.getElementById('btn-undo').onclick = performUndo;
+document.getElementById('btn-adjust').onclick = () => openAdvancedAdjustModal();
 document.getElementById('btn-back-home').onclick = () => showView('view-home');
 document.getElementById('btn-table-rules').onclick = () => openRulesModal(G.mode, true);
 document.getElementById('btn-finish').onclick = () => openConfirmFinishModal();
@@ -1418,12 +2329,116 @@ function openHanFuModal(type, winnerSlot) {
           <div class="chip-row cols-6">
             ${[60, 70, 80, 90, 100, 110].map(f => `<button class="chip" style="padding:16px 2px;font-size:16px" data-fu="${f}">${f}符</button>`).join('')}
           </div>
+          <button class="fu-calc-btn" id="btn-open-fu-calc">🧮 辅助算符（副底 + 面子 + 雀头 + 听牌）</button>
         </div>
       `;
       document.getElementById('m-back').onclick = () => { step = 'han'; renderStep(); };
       document.querySelectorAll('[data-fu]').forEach(b => b.onclick = () => {
         confirmHand(chosenHan, Number(b.dataset.fu), 0);
       });
+      document.getElementById('btn-open-fu-calc').onclick = () => {
+        step = 'fu_calc';
+        renderStep();
+      };
+    } else if (step === 'fu_calc') {
+      const meldsDef = [
+        { k: 'm_pon_s', label: '中张明刻', val: 2, kind: 'simple' },
+        { k: 'm_pon_t', label: '幺九明刻', val: 4, kind: 'term' },
+        { k: 'm_ank_s', label: '中张暗刻', val: 4, kind: 'simple' },
+        { k: 'm_ank_t', label: '幺九暗刻', val: 8, kind: 'term' },
+        { k: 'm_mkn_s', label: '中张明杠', val: 8, kind: 'simple' },
+        { k: 'm_mkn_t', label: '幺九明杠', val: 16, kind: 'term' },
+        { k: 'm_akn_s', label: '中张暗杠', val: 16, kind: 'simple' },
+        { k: 'm_akn_t', label: '幺九暗杠', val: 32, kind: 'term' }
+      ];
+      const fc = {
+        winFu: type === 'tsumo' ? 2 : 10, // 10=门清荣和, 2=自摸, 0=副露荣和
+        headFu: 0,                        // 0=客风/数牌, 2=役牌/场风/自风, 4=连风
+        waitFu: 0,                        // 0=两面/双碰, 2=嵌张/边张/单骑
+        counts: Object.fromEntries(meldsDef.map(m => [m.k, 0]))
+      };
+      const calcTotal = () => {
+        const meldCount = Object.values(fc.counts).reduce((a, b) => a + b, 0);
+        const meldFu = meldsDef.reduce((acc, m) => acc + fc.counts[m.k] * m.val, 0);
+        const raw = 20 + fc.winFu + meldFu + fc.headFu + fc.waitFu;
+        const openPinfuFloor = (fc.winFu === 0 && raw === 20);
+        const effectiveRaw = openPinfuFloor ? 30 : raw;
+        const rounded = Math.min(110, Math.ceil(effectiveRaw / 10) * 10);
+        return { meldCount, meldFu, raw, openPinfuFloor, rounded };
+      };
+      const renderFuCalc = () => {
+        const { meldCount, meldFu, raw, openPinfuFloor, rounded } = calcTotal();
+        ov.innerHTML = `
+          <div class="sheet">
+            <h2>
+              <span>${chosenHan}番 · 辅助算符</span>
+              <button class="icon-pill" id="fc-back">← 返回选符</button>
+            </h2>
+            <div class="fu-group-label">特别符数（点击直接录入）</div>
+            <div class="chip-row cols-3">
+              <button class="chip warn fu-opt-btn" data-spfu="30">副露平和<br>30符</button>
+              <button class="chip warn fu-opt-btn" data-spfu="20">平和自摸<br>20符</button>
+              <button class="chip warn fu-opt-btn" data-spfu="25">七对子<br>25符</button>
+            </div>
+            <div class="fu-group-label">和牌方式（副底固定 +20符）</div>
+            <div class="chip-row cols-3">
+              <button class="chip fu-opt-btn ${fc.winFu === 10 ? 'active-opt' : ''}" data-winfu="10">门清荣和<br>+10</button>
+              <button class="chip fu-opt-btn ${fc.winFu === 2 ? 'active-opt' : ''}" data-winfu="2">自摸<br>+2</button>
+              <button class="chip fu-opt-btn ${fc.winFu === 0 ? 'active-opt' : ''}" data-winfu="0">副露荣和<br>+0</button>
+            </div>
+            <div class="fu-group-label">刻子 / 杠子（已选 ${meldCount}/4 · <span style="color:#fdd663">金底=幺九</span>）</div>
+            <div class="fu-counter-grid">
+              ${meldsDef.map(m => {
+                const c = fc.counts[m.k];
+                return `
+                  <div class="fu-counter-item kind-${m.kind} ${c > 0 ? 'has-val' : ''}">
+                    <button class="fu-cbtn" data-mk="${m.k}" data-d="-1">−</button>
+                    <div class="fu-center-info">
+                      <div class="fu-center-top"><span class="fu-cnt">${c}</span>${m.label}</div>
+                      <div class="fu-center-pts">+${m.val}符</div>
+                    </div>
+                    <button class="fu-cbtn" data-mk="${m.k}" data-d="1">+</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="fu-group-label">雀头</div>
+            <div class="chip-row cols-3">
+              <button class="chip fu-opt-btn ${fc.headFu === 0 ? 'active-opt' : ''}" data-headfu="0">数牌/客风<br>+0</button>
+              <button class="chip fu-opt-btn ${fc.headFu === 2 ? 'active-opt' : ''}" data-headfu="2">役牌/风牌<br>+2</button>
+              <button class="chip fu-opt-btn ${fc.headFu === 4 ? 'active-opt' : ''}" data-headfu="4">连风雀头<br>+4</button>
+            </div>
+            <div class="fu-group-label">听牌型</div>
+            <div class="chip-row cols-2">
+              <button class="chip fu-opt-btn ${fc.waitFu === 0 ? 'active-opt' : ''}" data-waitfu="0">两面/双碰 (+0)</button>
+              <button class="chip fu-opt-btn ${fc.waitFu === 2 ? 'active-opt' : ''}" data-waitfu="2">嵌/边/单骑 (+2)</button>
+            </div>
+            <div class="fu-result-bar">
+              <div class="fu-result-detail">
+                20 + ${fc.winFu} + ${meldFu} + ${fc.headFu} + ${fc.waitFu} = ${raw}符<br>
+                ${openPinfuFloor ? '副露平和型荣和记 30符' : (raw > 110 ? '封顶记 110符' : '十位切上后')}
+              </div>
+              <div class="fu-result-num">${rounded}符</div>
+            </div>
+            <button class="btn-primary" id="fc-confirm">确认使用 ${rounded} 符</button>
+          </div>
+        `;
+        document.getElementById('fc-back').onclick = () => { step = 'fu'; renderStep(); };
+        document.querySelectorAll('[data-spfu]').forEach(b => b.onclick = () => confirmHand(chosenHan, Number(b.dataset.spfu), 0));
+        document.querySelectorAll('[data-winfu]').forEach(b => b.onclick = () => { fc.winFu = Number(b.dataset.winfu); renderFuCalc(); });
+        document.querySelectorAll('[data-headfu]').forEach(b => b.onclick = () => { fc.headFu = Number(b.dataset.headfu); renderFuCalc(); });
+        document.querySelectorAll('[data-waitfu]').forEach(b => b.onclick = () => { fc.waitFu = Number(b.dataset.waitfu); renderFuCalc(); });
+        document.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => {
+          const mk = b.dataset.mk;
+          const d = Number(b.dataset.d);
+          const curTotal = Object.values(fc.counts).reduce((a, x) => a + x, 0);
+          if (d > 0 && curTotal >= 4) { showToast('最多只能计 4 组面子'); return; }
+          fc.counts[mk] = Math.max(0, fc.counts[mk] + d);
+          renderFuCalc();
+        });
+        document.getElementById('fc-confirm').onclick = () => confirmHand(chosenHan, rounded, 0);
+      };
+      renderFuCalc();
     } else if (step === 'yakuman') {
       ov.innerHTML = `
         <div class="sheet">
@@ -1463,7 +2478,7 @@ function openHanFuModal(type, winnerSlot) {
     if (type === 'ron') {
       pendingRon.winners.push({ slot: winnerSlot, han, fu, yakuman: ym });
       const maxWinners = G.mode - 1;
-      if (pendingRon.winners.length < maxWinners) {
+      if (!G.rules.headBump && pendingRon.winners.length < maxWinners) {
         uiMode = 'pick_ron_more';
         renderTable();
       } else {
@@ -1482,7 +2497,7 @@ function openHanFuModal(type, winnerSlot) {
 // 10. SETTLEMENT LOGIC
 // ==========================================
 function getCounterclockwiseOrder(startSlot) {
-  const order = G.mode === 4 ? SLOT_ORDER_4 : SLOT_ORDER_3;
+  const order = getActiveSlots(G.mode, G.emptySlot ?? 2);
   const idx = order.indexOf(startSlot);
   const res = [];
   for (let i = 1; i < order.length; i++) {
@@ -1496,17 +2511,22 @@ function settleRon() {
   const loser = getPlayerBySlot(pendingRon.loserSlot).player;
   const ccw = getCounterclockwiseOrder(pendingRon.loserSlot);
   const headSlot = ccw.find(s => pendingRon.winners.some(w => w.slot === s));
-  const dealerIdx = G.round % G.mode;
+  const winnersToSettle = G.rules.headBump
+    ? pendingRon.winners.filter(w => w.slot === headSlot)
+    : pendingRon.winners;
+
+  const prevRound = G.round;
+  const dealerIdx = prevRound % G.mode;
   let dealerWon = false;
 
-  pendingRon.winners.forEach(w => {
+  winnersToSettle.forEach(w => {
     const { player: winP, idx: winIdx } = getPlayerBySlot(w.slot);
     const isDealer = winIdx === dealerIdx;
     if (isDealer) dealerWon = true;
     const base = calcBasePoints(w.han, w.fu, w.yakuman);
     let pts = ceil100(base * (isDealer ? 6 : 4));
     if (w.slot === headSlot) {
-      pts += G.honba * G.rules.honbaRon;
+      pts += G.honba * G.rules.honbaPoints;
       winP.score += G.pot;
     }
     winP.score += pts;
@@ -1517,7 +2537,8 @@ function settleRon() {
   G.pot = 0;
   clearAllRiichi();
 
-  if (dealerWon) {
+  const dealerStay = G.rules.renchanMode !== 'none' && dealerWon;
+  if (dealerStay) {
     G.honba += 1;
   } else {
     G.honba = 0;
@@ -1526,22 +2547,25 @@ function settleRon() {
 
   pendingRon = null;
   uiMode = 'normal';
-  finalizeHand(roundLabel, dealerWon);
+  finalizeHand(roundLabel, { dealerStay, prevRound, dealerIdx, isVoidReplay: false });
 }
 
 function settleTsumo(winnerSlot, han, fu, yakuman) {
   pushUndo();
   const { player: winP, idx: winIdx } = getPlayerBySlot(winnerSlot);
-  const dealerIdx = G.round % G.mode;
+  const prevRound = G.round;
+  const dealerIdx = prevRound % G.mode;
   const isDealer = winIdx === dealerIdx;
   const base = calcBasePoints(han, fu, yakuman);
-  const honbaEach = G.honba * G.rules.honbaTsumoEach;
+  const honbaEach = G.honba * Math.round(G.rules.honbaPoints / (G.mode - 1));
+  const northBasePay = isDealer ? ceil100(base * 2) : ceil100(base * 1);
+  const extraEach = (G.mode === 3 && !G.rules.tsumoLoss) ? ceil100(northBasePay / 2) : 0;
 
   G.players.forEach((p, i) => {
     if (i === winIdx) return;
-    const pay = isDealer
-      ? ceil100(base * 2) + honbaEach
-      : (i === dealerIdx ? ceil100(base * 2) : ceil100(base * 1)) + honbaEach;
+    const pay = (isDealer
+      ? ceil100(base * 2)
+      : (i === dealerIdx ? ceil100(base * 2) : ceil100(base * 1))) + extraEach + honbaEach;
     p.score -= pay;
     winP.score += pay;
   });
@@ -1551,7 +2575,8 @@ function settleTsumo(winnerSlot, han, fu, yakuman) {
   clearAllRiichi();
 
   const roundLabel = `${getRoundTitle()} 自摸`;
-  if (isDealer) {
+  const dealerStay = G.rules.renchanMode !== 'none' && isDealer;
+  if (dealerStay) {
     G.honba += 1;
   } else {
     G.honba = 0;
@@ -1559,17 +2584,20 @@ function settleTsumo(winnerSlot, han, fu, yakuman) {
   }
 
   uiMode = 'normal';
-  finalizeHand(roundLabel, isDealer);
+  finalizeHand(roundLabel, { dealerStay, prevRound, dealerIdx, isVoidReplay: false });
 }
 
 function openDrawTypeModal() {
+  const abortSub = G.rules.renchanMode === 'none'
+    ? '四风/四杠/九种/三家和等 · 重打0本场'
+    : '四风/四杠/九种/三家和等 · +1本场';
   const html = `
     <div class="sheet">
       <h2><span>选择流局类型</span><button class="icon-pill" id="m-close">取消</button></h2>
       <div class="chip-row cols-1">
         <button class="chip big-vert" id="dt-normal"><span>荒牌流局</span><span class="sub-t">点选听牌家 · 自动算罚符</span></button>
-        <button class="chip big-vert warn" id="dt-nagashi"><span>流局满贯</span><span class="sub-t">在风盘点选达成玩家</span></button>
-        <button class="chip big-vert" id="dt-abort"><span>途中流局</span><span class="sub-t">四风/四杠/九种等 · +1本场</span></button>
+        <button class="chip big-vert warn" id="dt-nagashi"><span>流局满贯</span><span class="sub-t">不算和牌 · 在风盘点选达成玩家</span></button>
+        <button class="chip big-vert" id="dt-abort"><span>途中流局</span><span class="sub-t">${abortSub}</span></button>
       </div>
     </div>
   `;
@@ -1581,7 +2609,7 @@ function openDrawTypeModal() {
   document.getElementById('dt-normal').onclick = () => {
     closeModal();
     drawTenpaiMap = {};
-    G.players.forEach(p => { drawTenpaiMap[p.slot] = false; });
+    G.players.forEach(p => { drawTenpaiMap[p.slot] = !!p.riichi; });
     uiMode = 'pick_draw_tenpai';
     renderTable();
   };
@@ -1589,40 +2617,88 @@ function openDrawTypeModal() {
     closeModal();
     drawNagashiMap = {};
     G.players.forEach(p => { drawNagashiMap[p.slot] = false; });
-    nagashiDealerStay = true;
+    nagashiDealerStay = G.rules.renchanMode === 'tenpai' || G.rules.renchanMode === 'always';
     const b = document.getElementById('btn-ng-stay');
-    b.classList.add('active');
-    b.textContent = '庄家听牌连庄：是';
+    b.classList.toggle('active', nagashiDealerStay);
+    b.textContent = `庄家听牌连庄：${nagashiDealerStay ? '是' : '否'}`;
     uiMode = 'pick_draw_nagashi';
     renderTable();
   };
   document.getElementById('dt-abort').onclick = () => {
     closeModal();
     pushUndo();
+    const prevRound = G.round;
+    const dealerIdx = prevRound % G.mode;
     const roundLabel = `${getRoundTitle()} 途中流局`;
     clearAllRiichi();
-    G.honba += 1;
-    finalizeHand(roundLabel, true);
+    if (G.rules.renchanMode === 'none') {
+      G.honba = 0;
+    } else {
+      G.honba += 1;
+    }
+    finalizeHand(roundLabel, { dealerStay: true, prevRound, dealerIdx, isVoidReplay: true });
   };
 }
 
-function settleDrawNormal() {
+function commitDrawNormal() {
   pushUndo();
   const roundLabel = `${getRoundTitle()} 流局`;
-  const dealerSlot = G.players[G.round % G.mode].slot;
+  const prevRound = G.round;
+  const dealerIdx = prevRound % G.mode;
+  const dealerSlot = G.players[dealerIdx].slot;
   const tpCount = Object.values(drawTenpaiMap).filter(Boolean).length;
-  const pool = G.mode === 4 ? 3000 : 2000;
-  if (tpCount > 0 && tpCount < G.mode) {
+  const pool = G.rules.notenPenaltyTotal;
+  if (pool > 0 && tpCount > 0 && tpCount < G.mode) {
     const gain = Math.round(pool / tpCount);
     const lose = Math.round(pool / (G.mode - tpCount));
     G.players.forEach(p => { p.score += drawTenpaiMap[p.slot] ? gain : -lose; });
   }
-  const dealerStay = !!drawTenpaiMap[dealerSlot];
+  const dealerTenpai = !!drawTenpaiMap[dealerSlot];
+  let dealerStay = false;
+  if (G.rules.renchanMode === 'none') {
+    dealerStay = false;
+    G.honba = 0;
+  } else if (G.rules.renchanMode === 'win') {
+    dealerStay = false;
+    G.honba += 1;
+  } else if (G.rules.renchanMode === 'always') {
+    dealerStay = true;
+    G.honba += 1;
+  } else {
+    dealerStay = dealerTenpai;
+    G.honba += 1;
+  }
+
   clearAllRiichi();
-  G.honba += 1;
   if (!dealerStay) advanceRound();
   uiMode = 'normal';
-  finalizeHand(roundLabel, dealerStay);
+  finalizeHand(roundLabel, { dealerStay, prevRound, dealerIdx, isVoidReplay: false });
+}
+
+function settleDrawNormal() {
+  const untickedRiichi = G.players.filter(p => p.riichi && !drawTenpaiMap[p.slot]);
+  if (untickedRiichi.length > 0) {
+    const names = untickedRiichi.map(p => escapeHtml(p.name)).join('、');
+    const ov = document.getElementById('modal-overlay');
+    ov.innerHTML = `
+      <div class="sheet">
+        <h2>确认立直家未听牌？</h2>
+        <div class="sub">玩家 <strong>${names}</strong> 本局已立直，通常应为听牌状态。确认按【未听牌】结算荒牌流局吗？</div>
+        <div class="btn-row">
+          <button class="btn-secondary" id="m-close">返回修改</button>
+          <button class="btn-danger" id="dn-force">确认未听牌并结算</button>
+        </div>
+      </div>
+    `;
+    ov.classList.remove('hidden');
+    document.getElementById('m-close').onclick = closeModal;
+    document.getElementById('dn-force').onclick = () => {
+      closeModal(true);
+      commitDrawNormal();
+    };
+    return;
+  }
+  commitDrawNormal();
 }
 
 function settleDrawNagashi() {
@@ -1632,7 +2708,8 @@ function settleDrawNagashi() {
   }
   pushUndo();
   const roundLabel = `${getRoundTitle()} 流局满贯`;
-  const dealerIdx = G.round % G.mode;
+  const prevRound = G.round;
+  const dealerIdx = prevRound % G.mode;
 
   const deltas = Array(G.mode).fill(0);
   G.players.forEach((winP, winIdx) => {
@@ -1640,23 +2717,40 @@ function settleDrawNagashi() {
     const isD = winIdx === dealerIdx;
     G.players.forEach((p, i) => {
       if (i === winIdx) return;
-      const pay = isD ? 4000 : (i === dealerIdx ? 4000 : 2000);
+      const basePay = isD ? 4000 : (i === dealerIdx ? 4000 : 2000);
+      const extraEach = (G.mode === 3 && !G.rules.tsumoLoss) ? (isD ? 2000 : 1000) : 0;
+      const pay = basePay + extraEach;
       deltas[i] -= pay;
       deltas[winIdx] += pay;
     });
   });
   G.players.forEach((p, i) => { p.score += deltas[i]; });
 
+  let dealerStay = false;
+  if (G.rules.renchanMode === 'none') {
+    dealerStay = false;
+    G.honba = 0;
+  } else if (G.rules.renchanMode === 'win') {
+    dealerStay = false;
+    G.honba += 1;
+  } else if (G.rules.renchanMode === 'always') {
+    dealerStay = true;
+    G.honba += 1;
+  } else {
+    dealerStay = nagashiDealerStay;
+    G.honba += 1;
+  }
+
   clearAllRiichi();
-  G.honba += 1;
-  if (!nagashiDealerStay) advanceRound();
+  if (!dealerStay) advanceRound();
   uiMode = 'normal';
-  finalizeHand(roundLabel, nagashiDealerStay);
+  finalizeHand(roundLabel, { dealerStay, prevRound, dealerIdx, isVoidReplay: false });
 }
 
 function openChomboModal(offenderSlot) {
   const { player: offender, idx: offenderIdx } = getPlayerBySlot(offenderSlot);
-  const dealerIdx = G.round % G.mode;
+  const prevRound = G.round;
+  const dealerIdx = prevRound % G.mode;
   const isDealer = offenderIdx === dealerIdx;
   let showMore = false;
   const ov = document.getElementById('modal-overlay');
@@ -1665,14 +2759,28 @@ function openChomboModal(offenderSlot) {
     pushUndo();
     const roundLabel = `${getRoundTitle()} 诈胡`;
     let dealerStay = true;
-    if (kind === '3000') {
+    if (kind === 'pt') {
+      const rCost = G.rules.riichiCost;
+      G.players.forEach(p => {
+        if (p.riichi) {
+          p.riichi = false;
+          p.score += rCost;
+          G.pot = Math.max(0, G.pot - rCost);
+        }
+      });
+      if (!Array.isArray(G.ptPenalties) || G.ptPenalties.length !== G.mode) {
+        G.ptPenalties = Array(G.mode).fill(0);
+      }
+      G.ptPenalties[offenderIdx] += basePts;
+    } else if (kind === '3000') {
+      const rCost = G.rules.riichiCost;
       G.players.forEach(p => {
         if (p.slot === offenderSlot) p.score -= 3000 * (G.mode - 1);
         else p.score += 3000;
         if (p.riichi) {
           p.riichi = false;
-          p.score += 1000;
-          G.pot = Math.max(0, G.pot - 1000);
+          p.score += rCost;
+          G.pot = Math.max(0, G.pot - rCost);
         }
       });
     } else {
@@ -1683,7 +2791,11 @@ function openChomboModal(offenderSlot) {
         offender.score -= pay;
       });
       clearAllRiichi();
-      G.honba += 1;
+      if (G.rules.renchanMode === 'none') {
+        G.honba = 0;
+      } else {
+        G.honba += 1;
+      }
       if (isDealer) {
         dealerStay = false;
         advanceRound();
@@ -1691,18 +2803,20 @@ function openChomboModal(offenderSlot) {
     }
     closeModal();
     uiMode = 'normal';
-    finalizeHand(roundLabel, dealerStay);
+    finalizeHand(roundLabel, { dealerStay, prevRound, dealerIdx, isVoidReplay: kind === '3000' || kind === 'pt' });
   }
 
   function renderC() {
+    const honbaTxt = G.rules.renchanMode === 'none' ? '0本场' : '+1本场';
+    const defPt = G.rules.chomboPtPenalty ?? 20;
     ov.innerHTML = `
       <div class="sheet">
-        <h2><span>诈胡处罚 · ${escapeHtml(offender.name)} (${isDealer ? '庄' : '闲'})</span><button class="icon-pill" id="m-close">取消</button></h2>
-        <div class="sub">点击下方处罚方案立即结算</div>
+        <h2><span>错和处罚 · ${escapeHtml(offender.name)} (${isDealer ? '庄' : '闲'})</span><button class="icon-pill" id="m-close">取消</button></h2>
         <div class="chip-row cols-1">
-          <button class="chip big-vert warn" id="c-3000"><span>赔各家 3000</span><span class="sub-t">此局重来 · 不加本场 · 退还立直棒</span></button>
-          <button class="chip big-vert danger" id="c-mangan"><span>负满贯</span><span class="sub-t">${isDealer ? '流庄+1本场' : '连庄+1本场'} · 供托延续</span></button>
-          <button class="chip big-vert" id="c-more"><span>更多（跳满 ～ 役满）</span><span class="sub-t">${showMore ? '▾' : '▸'}</span></button>
+          <button class="chip big-vert warn" id="c-3000"><span>赔各家 3000</span><span class="sub-t">重赛 · 退还立直棒</span></button>
+          <button class="chip big-vert danger" id="c-mangan"><span>负满贯</span><span class="sub-t">${isDealer ? '流庄' : '连庄'} · ${honbaTxt}</span></button>
+          <button class="chip big-vert" id="c-pt"><span>终局罚 -${defPt} pt</span><span class="sub-t">不动点数 · 重赛</span></button>
+          <button class="chip big-vert" id="c-more"><span>更多（跳满～役满）</span><span class="sub-t">${showMore ? '▾' : '▸'}</span></button>
         </div>
         ${showMore ? `
         <div class="chip-row cols-4">
@@ -1716,6 +2830,7 @@ function openChomboModal(offenderSlot) {
     document.getElementById('m-close').onclick = () => { closeModal(); uiMode = 'normal'; renderTable(); };
     document.getElementById('c-3000').onclick = () => settleC('3000');
     document.getElementById('c-mangan').onclick = () => settleC('mangan', 2000);
+    document.getElementById('c-pt').onclick = () => settleC('pt', defPt);
     document.getElementById('c-more').onclick = () => { showMore = !showMore; renderC(); };
     document.querySelectorAll('[data-base]').forEach(b => b.onclick = () => settleC('mangan', Number(b.dataset.base)));
   }
@@ -1726,6 +2841,21 @@ function openChomboModal(offenderSlot) {
 
 function clearAllRiichi() {
   G.players.forEach(p => { p.riichi = false; });
+}
+
+function syncWindAngles(animateNearest = true) {
+  const curDealerIdx = G.round % G.mode;
+  for (let k = 0; k < G.mode; k++) {
+    const ownerIdx = (curDealerIdx + k) % G.mode;
+    const target = SLOT_ANGLES[G.players[ownerIdx].slot];
+    if (!animateNearest || typeof G.windAngles[k] !== 'number') {
+      G.windAngles[k] = target;
+    } else {
+      const cur = G.windAngles[k];
+      const diff = ((target - cur) % 360 + 540) % 360 - 180;
+      G.windAngles[k] = cur + diff;
+    }
+  }
 }
 
 function advanceRound() {
@@ -1742,41 +2872,107 @@ function advanceRound() {
   G.round += 1;
 }
 
-function finalizeHand(roundLabel, dealerStay) {
+function getRankedWithOrigIdx(gameData = G) {
+  return gameData.players.map((p, idx) => ({ ...p, origIdx: idx }))
+    .sort((a, b) => b.score - a.score || a.origIdx - b.origIdx);
+}
+
+function awardLeftoverPotToTop(pushNewHistory = false) {
+  if (G.pot <= 0) {
+    G.lastFinishAwardedPot = null;
+    return;
+  }
+  const isVoid = G.rules.leftoverPotRule === 'void';
+  const ranked = getRankedWithOrigIdx(G);
+  const topOrigIdx = ranked[0].origIdx;
+  const amount = G.pot;
+  if (!isVoid) {
+    G.players[topOrigIdx].score += amount;
+  }
+  G.pot = 0;
+  clearAllRiichi();
+  const prevLastScores = (!pushNewHistory && G.history.length > 0) ? [...G.history[G.history.length - 1].scores] : null;
+  G.lastFinishAwardedPot = { playerIdx: isVoid ? -1 : topOrigIdx, amount, pushedHistory: pushNewHistory, prevLastScores, isVoid };
+  if (!isVoid) {
+    if (pushNewHistory) {
+      G.history.push({ label: '终局收场供', scores: G.players.map(p => p.score) });
+    } else if (G.history.length > 0) {
+      G.history[G.history.length - 1].scores = G.players.map(p => p.score);
+    }
+  }
+}
+
+function evaluateEndReason(info) {
+  const { dealerStay, prevRound, dealerIdx, isVoidReplay } = info;
+  const maxScore = Math.max(...G.players.map(p => p.score));
+  const minScore = Math.min(...G.players.map(p => p.score));
+  const ranked = getRankedWithOrigIdx(G);
+  const topOrigIdx = ranked[0].origIdx;
+
+  if (G.rules.bustEnds && minScore < G.rules.bustLine) {
+    return '击飞结束';
+  }
+  if (isVoidReplay) return '';
+
+  const baseMaxRounds = getBaseMaxRounds(G.mode, G.rules.gameLength);
+  const lenName = { east: '东风', south: '半庄', full: '全庄' }[G.rules.gameLength] || '半庄';
+  const targetReached = !G.rules.enableTopTarget || maxScore >= G.rules.topTarget;
+
+  if (prevRound < baseMaxRounds - 1) return '';
+
+  if (prevRound === baseMaxRounds - 1) {
+    if (!dealerStay) {
+      if (G.rules.extensionMode === 'none' || targetReached) {
+        return `${lenName}终局`;
+      }
+      return '';
+    }
+    if (!G.rules.dealerLastForceRenchan && topOrigIdx === dealerIdx && targetReached) {
+      return '末庄一位终局';
+    }
+    return '';
+  }
+
+  // In extension (prevRound >= baseMaxRounds)
+  const extEndRound = baseMaxRounds + G.mode;
+  const extMode = G.rules.extensionMode;
+
+  if (extMode === 'sudden_death') {
+    if (targetReached) return '延长赛即死结束';
+    if (!dealerStay && G.round >= extEndRound) return '延长赛终局';
+    return '';
+  }
+
+  if (extMode === 'renchan_sudden_death') {
+    if (targetReached) {
+      if (!dealerStay) return '延长赛即死结束';
+      if (topOrigIdx === dealerIdx && !G.rules.dealerLastForceRenchan) return '延长赛亲一位终局';
+      return ''; // 庄家未成一位且连庄 -> 优先连庄（死缓）
+    }
+    if (!dealerStay && G.round >= extEndRound) return '延长赛终局';
+    return '';
+  }
+
+  if (extMode === 'one_more_round') {
+    if (!dealerStay && G.round >= extEndRound) return '延长赛终局';
+    if (dealerStay && prevRound >= extEndRound - 1 && topOrigIdx === dealerIdx && !G.rules.dealerLastForceRenchan) {
+      return '末庄一位终局';
+    }
+    return '';
+  }
+
+  return '';
+}
+
+function finalizeHand(roundLabel, info) {
   G.history.push({
     label: roundLabel,
     scores: G.players.map(p => p.score)
   });
 
-  let endReason = '';
-  const maxScore = Math.max(...G.players.map(p => p.score));
-  const minScore = Math.min(...G.players.map(p => p.score));
-
-  if (G.rules.bustEnds && minScore < 0) {
-    endReason = '击飞结束';
-  } else {
-    const inWestOrLater = G.round >= G.mode * 2;
-    const isAllLastBeforeAdvance = !dealerStay && G.round === G.mode * 2;
-
-    if (isAllLastBeforeAdvance) {
-      if (maxScore >= G.rules.returnPoints || !G.rules.westSuddenDeath) {
-        endReason = '半庄终局';
-      }
-    } else if (inWestOrLater && G.rules.westSuddenDeath) {
-      if (maxScore >= G.rules.returnPoints) {
-        endReason = '西入即死达标结束';
-      } else if (G.round >= G.mode * 3) {
-        endReason = '西四局终局';
-      }
-    } else if (G.rules.allLastDealerTopEnds && dealerStay && G.round === G.mode * 2 - 1) {
-      const dealerScore = G.players[G.round % G.mode].score;
-      if (dealerScore === maxScore && dealerScore >= G.rules.returnPoints) {
-        endReason = '末庄一位终局';
-      }
-    }
-  }
-
+  const endReason = evaluateEndReason(info);
   if (endReason) {
+    awardLeftoverPotToTop(false);
     G.ended = true;
     G.endReason = endReason;
     saveToHistory(G);
@@ -1784,16 +2980,257 @@ function finalizeHand(roundLabel, dealerStay) {
     renderTable();
     setTimeout(() => showResultView(G, false), 600);
   } else {
+    G.lastFinishAwardedPot = null;
     persistGame();
     renderTable();
   }
 }
 
+function openAdvancedAdjustModal() {
+  const r = G.rules;
+  const expectedTotal = r.startPoints * G.mode;
+  const windChoices = [0, 1, 2, 3, 4, 5].map(wi => {
+    const label = ROUND_NAMES[wi] || ('返' + ROUND_NAMES[wi % 4]);
+    return { wi, label: `${label}风` };
+  });
+  const curWindIdx = Math.floor(G.round / G.mode);
+  const curHandIdx = G.round % G.mode;
+  const curDealerIdx = G.round % G.mode;
+  const windNames = G.mode === 4 ? WINDS_4 : WINDS_3;
+
+  // Working copy of editable state
+  let draftPlayers = G.players.map(p => ({ ...p }));
+  let draftRound = G.round;
+  let draftHonba = G.honba;
+  let draftPot = G.pot;
+  let draftEmptySlot = G.mode === 3 ? (G.emptySlot ?? 2) : null;
+  let checkEndOnSave = false;
+
+  const ov = document.getElementById('modal-overlay');
+
+  function getDiffBannerInfo() {
+    const sumScores = draftPlayers.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
+    const totalNow = sumScores + (Number(draftPot) || 0);
+    const diff = totalNow - expectedTotal;
+    return {
+      ok: diff === 0,
+      text: diff === 0
+        ? '总点数 + 供托守恒 (差额 0)'
+        : `总点数 + 供托 = ${totalNow}（与开局总分差额：${diff > 0 ? '+' : ''}${diff}）`
+    };
+  }
+
+  function updateDiffBanner() {
+    const el = document.getElementById('adj-diff-banner');
+    if (!el) return;
+    const info = getDiffBannerInfo();
+    el.style.color = info.ok ? '#81c995' : '#fdd663';
+    el.textContent = info.text;
+  }
+
+  function renderAdj() {
+    const dIdx = draftRound % G.mode;
+    const diffInfo = getDiffBannerInfo();
+
+    const wIdx = Math.floor(draftRound / G.mode);
+    const hIdx = draftRound % G.mode;
+
+    ov.innerHTML = `
+      <div class="sheet">
+        <h2>
+          <span>高级局面与点数调节</span>
+          <button class="icon-pill" id="m-close">取消</button>
+        </h2>
+        <div class="sub" id="adj-diff-banner" style="color:${diffInfo.ok ? '#81c995' : '#fdd663'}">${diffInfo.text}</div>
+
+        <div class="section-title">场况与局数</div>
+        <div class="field-row">
+          <div class="field">
+            <label>场风</label>
+            ${makeSelectHtml('adj-wind', windChoices.map(c => ({ value: c.wi, label: c.label })), wIdx)}
+          </div>
+          <div class="field">
+            <label>局数 (庄家)</label>
+            ${makeSelectHtml('adj-hand', Array.from({ length: G.mode }, (_, hi) => ({ value: hi, label: `第${['一','二','三','四'][hi]}局 (${draftPlayers[hi].name})` })), hIdx)}
+          </div>
+        </div>
+
+        <div class="field">
+          <label>本场数</label>
+          <div class="num-stepper">
+            <button type="button" class="step-btn" id="adj-hb-m">−</button>
+            <input type="number" id="adj-honba" min="0" value="${draftHonba}">
+            <button type="button" class="step-btn" id="adj-hb-p">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>场上供托点数</label>
+          <div class="num-stepper">
+            <button type="button" class="step-btn" id="adj-pot-m">−</button>
+            <input type="number" id="adj-pot" min="0" step="100" value="${draftPot}">
+            <button type="button" class="step-btn" id="adj-pot-p">+</button>
+          </div>
+        </div>
+
+        <div class="mini-btn-row">
+          <button class="mini-btn" id="adj-rotate-starter">↻ 起庄顺时针轮转一位</button>
+        </div>
+        ${G.mode === 3 ? `
+        <button class="btn-secondary" id="adj-pick-empty" style="margin-top:4px">↻ 在风盘上重选空缺位（当前：${SLOT_DIR_LABELS[draftEmptySlot]}）</button>` : ''}
+
+        <div class="section-title">各家姓名 · 点数 · 立直状态</div>
+        ${draftPlayers.map((p, idx) => {
+          const wPos = (idx - dIdx + G.mode) % G.mode;
+          const isD = idx === dIdx;
+          return `
+            <div class="adjust-card">
+              <div class="adjust-head">
+                <span class="adjust-wind ${isD ? 'dealer' : ''}">${windNames[wPos]}${isD ? ' · 庄' : ''}</span>
+                <input type="text" class="adj-name" data-idx="${idx}" value="${escapeHtml(p.name)}" maxlength="12" style="flex:1;background:#0e121a;border:1px solid #2b3447;border-radius:10px;padding:6px 10px;font-size:14px;color:#fff">
+                <button class="mini-btn ${p.riichi ? 'active' : ''}" data-riichi="${idx}" style="flex:0 0 64px">${p.riichi ? '已立直' : '未立直'}</button>
+              </div>
+              <div class="score-stepper">
+                <div class="score-side-col">
+                  <button type="button" class="score-side-btn" data-delta="-1000" data-idx="${idx}">−1k</button>
+                  <button type="button" class="score-side-btn" data-delta="-10000" data-idx="${idx}">−1w</button>
+                </div>
+                <input type="number" class="adj-score" data-idx="${idx}" step="100" value="${p.score}">
+                <div class="score-side-col">
+                  <button type="button" class="score-side-btn" data-delta="1000" data-idx="${idx}">+1k</button>
+                  <button type="button" class="score-side-btn" data-delta="10000" data-idx="${idx}">+1w</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+
+        <div class="toggle-row" id="tg-adj-end">
+          <span>保存后立即检测击飞/终局条件</span>
+          <div class="switch ${checkEndOnSave ? 'on' : ''}"></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-secondary" id="adj-open-rules">修改本局规则</button>
+          <button class="btn-primary" id="adj-save">应用调节</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('m-close').onclick = closeModal;
+    document.getElementById('adj-open-rules').onclick = () => {
+      closeModal(true);
+      openRulesModal(G.mode, true);
+    };
+    bindCustomSelect('adj-wind', '场风', windChoices.map(c => ({ value: c.wi, label: c.label })), val => {
+      draftRound = Number(val) * G.mode + (draftRound % G.mode);
+      renderAdj();
+    });
+    bindCustomSelect('adj-hand', '局数 (庄家)', Array.from({ length: G.mode }, (_, hi) => ({ value: hi, label: `第${['一','二','三','四'][hi]}局 (${draftPlayers[hi].name})` })), val => {
+      draftRound = Math.floor(draftRound / G.mode) * G.mode + Number(val);
+      renderAdj();
+    });
+    document.getElementById('adj-honba').oninput = e => {
+      draftHonba = Math.max(0, parseInt(e.target.value, 10) || 0);
+    };
+    document.getElementById('adj-hb-m').onclick = () => { draftHonba = Math.max(0, draftHonba - 1); renderAdj(); };
+    document.getElementById('adj-hb-p').onclick = () => { draftHonba += 1; renderAdj(); };
+    document.getElementById('adj-pot').oninput = e => {
+      draftPot = Math.max(0, parseInt(e.target.value, 10) || 0);
+      updateDiffBanner();
+    };
+    document.getElementById('adj-pot-m').onclick = () => { draftPot = Math.max(0, draftPot - r.riichiCost); renderAdj(); };
+    document.getElementById('adj-pot-p').onclick = () => { draftPot += r.riichiCost; renderAdj(); };
+    document.getElementById('adj-rotate-starter').onclick = () => {
+      draftPlayers = [...draftPlayers.slice(1), draftPlayers[0]];
+      renderAdj();
+    };
+    if (G.mode === 3) {
+      document.getElementById('adj-pick-empty').onclick = () => {
+        closeModal();
+        pendingEmptySlot = G.emptySlot ?? 2;
+        uiMode = 'pick_empty_slot';
+        renderTable();
+      };
+    }
+
+    document.querySelectorAll('.adj-name').forEach(inp => {
+      inp.oninput = () => {
+        draftPlayers[Number(inp.dataset.idx)].name = inp.value;
+      };
+    });
+    document.querySelectorAll('.adj-score').forEach(inp => {
+      inp.oninput = () => {
+        const val = parseInt(inp.value, 10);
+        if (Number.isFinite(val)) {
+          draftPlayers[Number(inp.dataset.idx)].score = val;
+          updateDiffBanner();
+        }
+      };
+    });
+    document.querySelectorAll('[data-delta]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.idx);
+        draftPlayers[idx].score += Number(btn.dataset.delta);
+        renderAdj();
+      };
+    });
+    document.querySelectorAll('[data-riichi]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.riichi);
+        draftPlayers[idx].riichi = !draftPlayers[idx].riichi;
+        renderAdj();
+      };
+    });
+    document.getElementById('tg-adj-end').onclick = () => {
+      checkEndOnSave = !checkEndOnSave;
+      document.querySelector('#tg-adj-end .switch').classList.toggle('on', checkEndOnSave);
+    };
+
+    document.getElementById('adj-save').onclick = () => {
+      pushUndo();
+      if (G.mode === 3) G.emptySlot = draftEmptySlot;
+      G.round = draftRound;
+      G.honba = G.rules.renchanMode === 'none' ? 0 : Math.max(0, draftHonba);
+      G.pot = Math.max(0, draftPot);
+      G.players = draftPlayers.map((p, idx) => ({
+        ...p,
+        name: (p.name || '').trim() || DEFAULT_NAMES[G.mode][idx],
+        score: Number.isFinite(Number(p.score)) ? Number(p.score) : 0,
+        riichi: !!p.riichi
+      }));
+      G.centerAngle = SLOT_ANGLES[G.players[0].slot];
+      syncWindAngles(true);
+      closeModal();
+      uiMode = 'normal';
+
+      if (checkEndOnSave) {
+        finalizeHand('高级调节', {
+          dealerStay: true,
+          prevRound: G.round,
+          dealerIdx: G.round % G.mode,
+          isVoidReplay: false
+        });
+      } else {
+        G.history.push({ label: '高级调节', scores: G.players.map(p => p.score) });
+        persistGame();
+        renderTable();
+      }
+      showToast('局面调节已应用');
+    };
+  }
+
+  ov.classList.remove('hidden');
+  renderAdj();
+}
+
 function openConfirmFinishModal() {
+  const extraMsg = G.pot > 0
+    ? (G.rules.leftoverPotRule === 'void' ? `桌上余留场供 ${G.pot} 点将按规则作废。` : `桌上余留场供 ${G.pot} 点将归最终一位所有。`)
+    : '';
   const html = `
     <div class="sheet">
       <h2>确认提前结束对局？</h2>
-      <div class="sub">将按当前各家点数计算最终顺位与 PT，并生成点数变化趋势图。若误触也可在结算页点“返回对局”。</div>
+      <div class="sub">将按当前各家点数计算最终顺位与 PT，并生成点数变化趋势图。${extraMsg}若误触也可在结算页点“返回对局”。</div>
       <div class="btn-row">
         <button class="btn-secondary" id="m-close">继续打牌</button>
         <button class="btn-danger" id="cf-ok">确认结算</button>
@@ -1806,6 +3243,8 @@ function openConfirmFinishModal() {
   document.getElementById('m-close').onclick = closeModal;
   document.getElementById('cf-ok').onclick = () => {
     closeModal();
+    pushUndo();
+    awardLeftoverPotToTop(true);
     G.ended = true;
     G.endReason = '手动终局结算';
     saveToHistory(G);
@@ -1814,10 +3253,24 @@ function openConfirmFinishModal() {
   };
 }
 
-function closeModal() {
+let modalCloseTimer = null;
+function closeModal(immediate = false) {
   const ov = document.getElementById('modal-overlay');
-  ov.classList.add('hidden');
-  ov.innerHTML = '';
+  if (modalCloseTimer) { clearTimeout(modalCloseTimer); modalCloseTimer = null; }
+  if (ov.classList.contains('hidden')) return;
+  if (immediate) {
+    ov.classList.add('hidden');
+    ov.classList.remove('closing');
+    ov.innerHTML = '';
+    return;
+  }
+  ov.classList.add('closing');
+  modalCloseTimer = setTimeout(() => {
+    ov.classList.add('hidden');
+    ov.classList.remove('closing');
+    ov.innerHTML = '';
+    modalCloseTimer = null;
+  }, 130);
 }
 
 // ==========================================
@@ -1842,23 +3295,21 @@ function openHistoryView() {
   }
 
   listEl.innerHTML = gameHistoryList.map(item => {
+    item.rules = normalizeRules(item.rules, item.mode);
     const dt = new Date(item.endedAt || item.createdAt);
     const timeStr = `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
-    const ranked = item.players.map((p, idx) => ({ ...p, origIdx: idx }))
-      .sort((a, b) => b.score - a.score || a.origIdx - b.origIdx);
+    const ranked = getRankedWithOrigIdx(item);
 
     return `
       <button class="hist-card" data-gid="${item.gameId}">
         <div class="hist-top">
           <span>${timeStr} · ${item.mode === 4 ? '四麻' : '三麻'} · ${item.endReason || '已结束'}</span>
-          <span>共 ${item.history.length - 1} 局 ›</span>
+          <span>共 ${getPlayedRoundCount(item)} 局 ›</span>
         </div>
         <div class="hist-players">
           ${ranked.map((p, rIdx) => {
-            const uma = item.rules.uma[rIdx] || 0;
-            const oka = rIdx === 0 ? item.rules.oka : 0;
-            const pt = ((p.score - item.rules.returnPoints) / 1000) + uma + oka;
-            const ptStr = (pt >= 0 ? '+' : '') + pt.toFixed(1);
+            const pt = calcPlayerPt(p.score, rIdx, item, ranked, p.origIdx);
+            const ptStr = formatPtStr(pt, item.rules.ptRounding);
             return `<span style="color:${rIdx === 0 ? '#FBBC05' : '#e8eaed'}">${rIdx + 1}.${escapeHtml(p.name)} (${ptStr})</span>`;
           }).join('')}
         </div>
@@ -1887,6 +3338,7 @@ document.getElementById('btn-clear-history').onclick = () => {
 // 12. FINAL RESULT & TREND CHART
 // ==========================================
 function showResultView(gameData = G, isFromHistory = false) {
+  gameData.rules = normalizeRules(gameData.rules, gameData.mode);
   viewingHistoryId = isFromHistory ? gameData.gameId : null;
   showView('view-result');
 
@@ -1895,17 +3347,14 @@ function showResultView(gameData = G, isFromHistory = false) {
 
   document.getElementById('result-reason').textContent = gameData.endReason || '对局结束';
   document.getElementById('result-mode-info').textContent =
-    `${gameData.mode === 4 ? '四麻' : '三麻'} · 共${gameData.history.length - 1}局`;
+    `${gameData.mode === 4 ? '四麻' : '三麻'} · 共${getPlayedRoundCount(gameData)}局`;
 
-  const ranked = gameData.players.map((p, idx) => ({ ...p, origIdx: idx }))
-    .sort((a, b) => b.score - a.score || a.origIdx - b.origIdx);
+  const ranked = getRankedWithOrigIdx(gameData);
 
   const listEl = document.getElementById('rank-list');
   listEl.innerHTML = ranked.map((p, rankIdx) => {
-    const uma = gameData.rules.uma[rankIdx] || 0;
-    const oka = rankIdx === 0 ? gameData.rules.oka : 0;
-    const pt = ((p.score - gameData.rules.returnPoints) / 1000) + uma + oka;
-    const ptStr = (pt >= 0 ? '+' : '') + pt.toFixed(1);
+    const pt = calcPlayerPt(p.score, rankIdx, gameData, ranked, p.origIdx);
+    const ptStr = formatPtStr(pt, gameData.rules.ptRounding);
     const windChar = (gameData.mode === 4 ? WINDS_4 : WINDS_3)[p.origIdx];
 
     return `
@@ -1914,7 +3363,7 @@ function showResultView(gameData = G, isFromHistory = false) {
           <div class="rank-num">${rankIdx + 1}</div>
           <div>
             <div class="rank-name">${escapeHtml(p.name)}</div>
-            <div class="rank-wind">起家：${windChar}</div>
+            <div class="rank-wind">起家：${windChar}${(gameData.ptPenalties?.[p.origIdx] || 0) > 0 ? ` · 错和-${gameData.ptPenalties[p.origIdx]}pt` : ''}</div>
           </div>
         </div>
         <div class="rank-right">
@@ -1979,6 +3428,21 @@ function renderTrendChart(gameData) {
 }
 
 document.getElementById('btn-return-table').onclick = () => {
+  if (G.lastFinishAwardedPot) {
+    const { playerIdx, amount, pushedHistory, prevLastScores, isVoid } = G.lastFinishAwardedPot;
+    if (!isVoid && playerIdx >= 0) {
+      G.players[playerIdx].score -= amount;
+    }
+    G.pot += amount;
+    if (!isVoid) {
+      if (pushedHistory) {
+        G.history.pop();
+      } else if (prevLastScores && G.history.length > 0) {
+        G.history[G.history.length - 1].scores = [...prevLastScores];
+      }
+    }
+    G.lastFinishAwardedPot = null;
+  }
   G.ended = false;
   G.endReason = '';
   persistGame();
