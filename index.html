@@ -35,6 +35,9 @@ html,body{
   height:100dvh;overflow-x:hidden;font-size:16px;
 }
 input,textarea{user-select:text}
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 .hidden{display:none!important}
 
@@ -309,14 +312,16 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   animation:fadeIn .14s ease;
 }
 .overlay.closing{opacity:0;pointer-events:none}
+.overlay.shielded .sheet{pointer-events:none}
 .overlay-top{z-index:50}
 .sheet{
   width:100%;max-width:510px;max-height:90dvh;overflow-y:auto;
   background:var(--surface);border:1px solid var(--line);border-radius:28px;
   padding:22px 18px;display:flex;flex-direction:column;gap:14px;
   box-shadow:0 24px 64px rgba(0,0,0,.88);
-  animation:modalPop .14s ease both;
+  animation:modalPop .18s ease both;
 }
+.sheet > *{flex-shrink:0}
 .sheet h2{margin:0;font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sheet .sub{font-size:15px;color:var(--muted);line-height:1.45}
 
@@ -411,9 +416,16 @@ details.info-fold .fold-body{
 }
 .score-side-btn:active{background:#354058;transform:scale(.94)}
 
-.adjust-card{background:var(--surface-2);border:1px solid #2d364a;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.adjust-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.adjust-wind{font-size:15px;font-weight:800;padding:6px 12px;border-radius:999px;background:#242c3d;color:#d2e3fc;white-space:nowrap}
+.adjust-card{background:var(--surface-2);border:1px solid #2d364a;border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+.adjust-head{display:grid;grid-template-columns:auto minmax(0,1fr) 80px;align-items:center;gap:8px}
+.adjust-wind{font-size:14px;font-weight:800;padding:7px 11px;border-radius:999px;background:#242c3d;color:#d2e3fc;white-space:nowrap;text-align:center}
+.adj-name{
+  width:100%;min-width:0;max-width:100%;
+  background:#0e1218;border:1px solid #313b4f;border-radius:12px;
+  padding:9px 11px;font:inherit;font-size:16px;font-weight:700;color:#fff;
+  line-height:1.3;resize:none;overflow-wrap:anywhere;word-break:break-word;
+  min-height:44px;
+}
 .adjust-wind.dealer{background:rgba(234,67,53,.24);color:#ff7b82;border:1px solid rgba(234,67,53,.5)}
 .mini-btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .mini-btn{
@@ -1141,7 +1153,7 @@ function openSelectPicker(title, options, currentVal, onPick) {
       </div>
     </div>
   `;
-  ov.classList.remove('hidden');
+  ov.classList.remove('hidden'); armModalShield(ov, 240);
   const close = () => {
     ov.classList.add('closing');
     setTimeout(() => { ov.classList.add('hidden'); ov.classList.remove('closing'); ov.innerHTML = ''; }, 130);
@@ -1444,7 +1456,7 @@ ${makeSelectHtml('cfg-pt-round', [
   const ov = document.getElementById('modal-overlay');
   ov.classList.remove('closing');
   ov.innerHTML = html;
-  ov.classList.remove('hidden');
+  ov.classList.remove('hidden'); armModalShield(ov, 240);
 
   if (inGame) {
     document.getElementById('cfg-open-adjust').onclick = () => {
@@ -1699,7 +1711,7 @@ ${makeSelectHtml('setup-seat-mode', [
   `;
   const ov = document.getElementById('modal-overlay');
   ov.innerHTML = html;
-  ov.classList.remove('hidden');
+  ov.classList.remove('hidden'); armModalShield(ov, 240);
 
 
 
@@ -2307,9 +2319,11 @@ function openHanFuModal(type, winnerSlot) {
         chosenHan = Number(b.dataset.han);
         if (chosenHan <= 4) {
           step = 'fu';
+          armModalShield(ov, 200);
           renderStep();
         } else if (chosenHan === 13) {
           step = 'yakuman';
+          armModalShield(ov, 200);
           renderStep();
         } else {
           confirmHand(chosenHan, 30, 0);
@@ -2338,6 +2352,7 @@ function openHanFuModal(type, winnerSlot) {
       });
       document.getElementById('btn-open-fu-calc').onclick = () => {
         step = 'fu_calc';
+        armModalShield(ov, 200);
         renderStep();
       };
     } else if (step === 'fu_calc') {
@@ -2489,7 +2504,7 @@ function openHanFuModal(type, winnerSlot) {
     }
   }
 
-  ov.classList.remove('hidden');
+  ov.classList.remove('hidden'); armModalShield(ov, 240);
   renderStep();
 }
 
@@ -2603,7 +2618,7 @@ function openDrawTypeModal() {
   `;
   const ov = document.getElementById('modal-overlay');
   ov.innerHTML = html;
-  ov.classList.remove('hidden');
+  ov.classList.remove('hidden'); armModalShield(ov, 240);
 
   document.getElementById('m-close').onclick = closeModal;
   document.getElementById('dt-normal').onclick = () => {
@@ -2690,7 +2705,7 @@ function settleDrawNormal() {
         </div>
       </div>
     `;
-    ov.classList.remove('hidden');
+    ov.classList.remove('hidden'); armModalShield(ov, 240);
     document.getElementById('m-close').onclick = closeModal;
     document.getElementById('dn-force').onclick = () => {
       closeModal(true);
@@ -2835,7 +2850,7 @@ function openChomboModal(offenderSlot) {
     document.querySelectorAll('[data-base]').forEach(b => b.onclick = () => settleC('mangan', Number(b.dataset.base)));
   }
 
-  ov.classList.remove('hidden');
+  ov.classList.remove('hidden'); armModalShield(ov, 240);
   renderC();
 }
 
@@ -3086,8 +3101,8 @@ function openAdvancedAdjustModal() {
             <div class="adjust-card">
               <div class="adjust-head">
                 <span class="adjust-wind ${isD ? 'dealer' : ''}">${windNames[wPos]}${isD ? ' · 庄' : ''}</span>
-                <input type="text" class="adj-name" data-idx="${idx}" value="${escapeHtml(p.name)}" maxlength="12" style="flex:1;background:#0e121a;border:1px solid #2b3447;border-radius:10px;padding:6px 10px;font-size:14px;color:#fff">
-                <button class="mini-btn ${p.riichi ? 'active' : ''}" data-riichi="${idx}" style="flex:0 0 64px">${p.riichi ? '已立直' : '未立直'}</button>
+                <textarea rows="1" class="adj-name" data-idx="${idx}" maxlength="12">${escapeHtml(p.name)}</textarea>
+                <button type="button" class="mini-btn ${p.riichi ? 'active' : ''}" data-riichi="${idx}" style="width:80px;min-width:80px;padding:9px 4px">${p.riichi ? '已立直' : '未立直'}</button>
               </div>
               <div class="score-stepper">
                 <div class="score-side-col">
@@ -3153,8 +3168,16 @@ function openAdvancedAdjustModal() {
       };
     }
 
+    const autoGrowName = el => {
+      el.style.height = 'auto';
+      el.style.height = Math.max(44, el.scrollHeight) + 'px';
+    };
     document.querySelectorAll('.adj-name').forEach(inp => {
+      autoGrowName(inp);
+      inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } };
       inp.oninput = () => {
+        inp.value = inp.value.replace(/\n/g, '');
+        autoGrowName(inp);
         draftPlayers[Number(inp.dataset.idx)].name = inp.value;
       };
     });
@@ -3219,7 +3242,7 @@ function openAdvancedAdjustModal() {
     };
   }
 
-  ov.classList.remove('hidden');
+  ov.classList.remove('hidden'); armModalShield(ov, 240);
   renderAdj();
 }
 
@@ -3239,7 +3262,7 @@ function openConfirmFinishModal() {
   `;
   const ov = document.getElementById('modal-overlay');
   ov.innerHTML = html;
-  ov.classList.remove('hidden');
+  ov.classList.remove('hidden'); armModalShield(ov, 240);
   document.getElementById('m-close').onclick = closeModal;
   document.getElementById('cf-ok').onclick = () => {
     closeModal();
@@ -3251,6 +3274,19 @@ function openConfirmFinishModal() {
     persistGame();
     showResultView(G, false);
   };
+}
+
+let modalShieldTimers = new WeakMap();
+function armModalShield(ov, ms = 240) {
+  if (!ov) return;
+  const old = modalShieldTimers.get(ov);
+  if (old) clearTimeout(old);
+  ov.classList.add('shielded');
+  const tid = setTimeout(() => {
+    ov.classList.remove('shielded');
+    modalShieldTimers.delete(ov);
+  }, ms);
+  modalShieldTimers.set(ov, tid);
 }
 
 let modalCloseTimer = null;
