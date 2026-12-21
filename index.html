@@ -114,7 +114,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .icon-pill{
   background:var(--surface);border:1px solid var(--line);border-radius:999px;
-  padding:10px 18px;font-size:16px;color:#f1f3f4;font-weight:700;min-height:46px;
+  padding:12px 24px;font-size:17px;color:#f1f3f4;font-weight:800;min-height:50px;
   display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;
   transition:background .15s,transform .1s;
 }
@@ -135,8 +135,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 
 /* Rounded Trapezoid Seats */
 .seat{
-  position:absolute;inset:0;background:#0b0e13;z-index:1;
-  transition:background .22s var(--md-ease),filter .16s,opacity .2s;
+  position:absolute;inset:0;background:#000;z-index:1;
+  transition:background .22s var(--md-ease),box-shadow .22s var(--md-ease),filter .16s,opacity .2s;
+}
+.board-lines{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:.55;
 }
 .seat-top{clip-path:url(#clip-seat-top);-webkit-clip-path:url(#clip-seat-top)}
 .seat-right{clip-path:url(#clip-seat-right);-webkit-clip-path:url(#clip-seat-right)}
@@ -196,23 +199,273 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
   pointer-events:none;z-index:0;opacity:0;transition:opacity .28s ease;
 }
 .seat.riichi .riichi-nebula{opacity:1}
-.seat .seat-inner{z-index:2}
+.seat.riichi.fx-edge .riichi-nebula{opacity:0!important}
+.seat .seat-inner{z-index:3}
+
+/* Seamless Soft Breathing Ambient Glow (Default, no hairline borders) */
+.seat-rim-bands{
+  position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;transition:opacity .26s ease;
+}
+@keyframes rimBreath{
+  0%,100%{opacity:.78}
+  50%{opacity:1}
+}
+.seat.riichi.fx-edge .seat-rim-bands{
+  opacity:1;animation:rimBreath 3.2s ease-in-out infinite;
+}
+/* Soft wide inward light bleed from the two parallel edges toward the middle of each seat (no hairline lines) */
+.seat-bottom .seat-rim-bands{
+  background:
+    linear-gradient(to top, rgba(66,133,244,.52) 1%, rgba(66,133,244,.22) 8%, rgba(66,133,244,0) 18%),
+    linear-gradient(to bottom, rgba(66,133,244,0) 67.5%, rgba(66,133,244,.44) 69%, rgba(66,133,244,.18) 76%, rgba(66,133,244,0) 85%);
+}
+.seat-top .seat-rim-bands{
+  background:
+    linear-gradient(to bottom, rgba(234,67,53,.52) 1%, rgba(234,67,53,.22) 8%, rgba(234,67,53,0) 18%),
+    linear-gradient(to top, rgba(234,67,53,0) 67.5%, rgba(234,67,53,.44) 69%, rgba(234,67,53,.18) 76%, rgba(234,67,53,0) 85%);
+}
+.seat-right .seat-rim-bands{
+  background:
+    linear-gradient(to left, rgba(52,168,83,.52) 1%, rgba(52,168,83,.22) 8%, rgba(52,168,83,0) 18%),
+    linear-gradient(to right, rgba(52,168,83,0) 67.5%, rgba(52,168,83,.44) 69%, rgba(52,168,83,.18) 76%, rgba(52,168,83,0) 85%);
+}
+.seat-left .seat-rim-bands{
+  background:
+    linear-gradient(to right, rgba(251,188,5,.48) 1%, rgba(251,188,5,.20) 8%, rgba(251,188,5,0) 18%),
+    linear-gradient(to left, rgba(251,188,5,0) 67.5%, rgba(251,188,5,.40) 69%, rgba(251,188,5,.16) 76%, rgba(251,188,5,0) 85%);
+}
+/* Note: clip-path on .seat automatically trims gradients strictly to the trapezoid */
+.seat-bottom{--rim-col:#4285F4}
+.seat-right{--rim-col:#34A853}
+.seat-top{--rim-col:#EA4335}
+.seat-left{--rim-col:#FBBC05}
 
 .seat-bottom.riichi{background:#010816}
+.seat-bottom.riichi.fx-edge{background:#000}
 .seat-bottom.riichi .name,.seat-bottom.riichi .score{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95)}
 .seat-bottom.riichi .badge-tag{background:var(--g-blue);color:#fff}
 
 .seat-right.riichi{background:#010d07}
+.seat-right.riichi.fx-edge{background:#000}
 .seat-right.riichi .name,.seat-right.riichi .score{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95)}
 .seat-right.riichi .badge-tag{background:var(--g-green);color:#fff}
 
 .seat-top.riichi{background:#120203}
+.seat-top.riichi.fx-edge{background:#000}
 .seat-top.riichi .name,.seat-top.riichi .score{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95)}
 .seat-top.riichi .badge-tag{background:var(--g-red);color:#fff}
 
 .seat-left.riichi{background:#110c01}
+.seat-left.riichi.fx-edge{background:#000}
 .seat-left.riichi .name,.seat-left.riichi .score{color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.95)}
 .seat-left.riichi .badge-tag{background:var(--g-yellow);color:#111}
+
+/* Minimalist Solid Static Glow for Dice / MB Opening Direction (distinct from Riichi rim) */
+.seat-bottom.open-highlight{background:radial-gradient(ellipse 80% 70% at 50% 88%, rgba(138,180,248,.22), rgba(0,0,0,0) 72%)!important}
+.seat-right.open-highlight{background:radial-gradient(ellipse 70% 80% at 88% 50%, rgba(129,201,149,.22), rgba(0,0,0,0) 72%)!important}
+.seat-top.open-highlight{background:radial-gradient(ellipse 80% 70% at 50% 12%, rgba(242,139,130,.22), rgba(0,0,0,0) 72%)!important}
+.seat-left.open-highlight{background:radial-gradient(ellipse 70% 80% at 12% 50%, rgba(253,214,99,.20), rgba(0,0,0,0) 72%)!important}
+
+/* Center Dice & MB Lid Views */
+.center-dice-view,.center-mb-view{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:8px 8px 20px;border-radius:20px;background:#0a0d12;overflow:hidden;
+}
+.center-dice-pair{
+  position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+}
+.die-svg{
+  width:34%;height:34%;position:absolute;top:50%;
+  filter:drop-shadow(0 5px 12px rgba(0,0,0,.7));
+  transition:transform .28s cubic-bezier(.22,1.2,.36,1);
+}
+@keyframes dieTumble{
+  0%{transform:translate(-50%,-50%) rotate(0deg) scale(.78)}
+  30%{transform:translate(-50%,calc(-50% - 12px)) rotate(125deg) scale(1.04)}
+  60%{transform:translate(-50%,calc(-50% + 5px)) rotate(255deg) scale(.95)}
+  85%{transform:translate(-50%,-50%) rotate(345deg) scale(1.02)}
+  100%{transform:translate(-50%,calc(-50% + var(--dy))) rotate(var(--rot)) scale(1)}
+}
+.die-svg.rolling{animation:dieTumble .58s cubic-bezier(.2,.9,.3,1.08)}
+.center-mb-num{
+  font-size:clamp(44px,13.5vw,68px);font-weight:900;color:#fff;line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.center-mb-tag{
+  font-size:11px;font-weight:800;letter-spacing:.14em;color:#8ab4f8;margin-top:4px;opacity:.85;
+}
+.center-lid-hint{
+  position:absolute;bottom:6px;left:0;right:0;text-align:center;
+  font-size:10px;color:#6c7687;font-weight:700;letter-spacing:.04em;pointer-events:none;
+}
+
+/* Focus Mode — sleek minimal tabletop dock */
+.table-view.focus-mode .top-area{padding:14px 16px 6px}
+.table-view.focus-mode #top-round-text,
+.table-view.focus-mode #prompt-banner,
+.table-view.focus-mode .action-grid,
+.table-view.focus-mode #btn-adjust{display:none!important}
+.table-view.focus-mode .bottom-area{padding:8px 14px 4px}
+.table-view.focus-mode .util-grid{
+  display:grid;grid-template-columns:repeat(4,1fr)!important;gap:10px;
+}
+.table-view.focus-mode .util-btn{
+  min-height:58px;border-radius:18px;font-size:16px;font-weight:800;letter-spacing:.03em;
+  display:inline-flex;align-items:center;justify-content:center;padding:0 6px;
+  border:1px solid #262e3d;background:#11151d;color:#e8eaed;
+  transition:transform .1s,background .15s,border-color .15s;
+}
+.table-view.focus-mode .util-btn:active{transform:scale(.95)}
+.table-view.focus-mode #btn-undo{background:#12161f;border-color:#2a3242;color:#cbd5e1}
+.table-view.focus-mode #btn-draw-focus{background:rgba(251,188,5,.11);border-color:rgba(251,188,5,.36);color:#fdd663}
+.table-view.focus-mode #btn-chombo-focus{background:rgba(234,67,53,.11);border-color:rgba(234,67,53,.36);color:#f28b82}
+.table-view.focus-mode #btn-finish{background:rgba(66,133,244,.15);border-color:rgba(138,180,248,.45);color:#aecbfa}
+.focus-only-btn{display:none}
+.table-view.focus-mode .focus-only-btn{display:inline-flex}
+
+/* Han 3x3 & Fu tiered rows */
+.han-row-mid .chip{
+  background:#1c2b48;border-color:rgba(138,180,248,.48);color:#e8f0fe;font-weight:900;
+}
+.han-row-mid .chip.han-mangan{
+  background:#244075;border-color:#8ab4f8;color:#fff;box-shadow:0 0 18px rgba(66,133,244,.25);
+}
+.fu-row-common{grid-template-columns:repeat(4,1fr)!important}
+.fu-row-common .chip{
+  min-height:72px;font-size:23px;font-weight:900;
+  background:#1b263b;border-color:rgba(138,180,248,.42);color:#fff;
+}
+.fu-row-rare{grid-template-columns:repeat(4,1fr)!important;gap:8px}
+.fu-row-rare .chip{
+  min-height:46px;font-size:15px;font-weight:700;padding:10px 2px;
+  color:#cbd5e1;
+}
+
+/* Home Focus Mode Toggle & Guide Button (aligned with mode-list & history button) */
+.home-toolbar{
+  display:grid;grid-template-columns:1fr auto;gap:10px;width:100%;
+}
+.home-focus-pill{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 20px;border-radius:22px;background:var(--surface);border:1px solid var(--line);
+  font-size:17px;font-weight:800;color:#e8eaed;cursor:pointer;min-height:60px;
+  transition:background .15s,border-color .15s,transform .12s var(--md-ease);
+}
+.home-focus-pill .hf-meta{display:flex;flex-direction:column;gap:2px;text-align:left}
+.home-focus-pill .hf-sub{font-size:12px;font-weight:600;color:var(--muted)}
+.home-focus-pill.is-on{border-color:rgba(138,180,248,.48);background:linear-gradient(135deg,#132138,#0f131b)}
+.home-guide-btn{
+  padding:0 22px;border-radius:22px;background:var(--surface);border:1px solid var(--line);
+  font-size:16px;font-weight:800;color:#8ab4f8;white-space:nowrap;min-height:60px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:background .15s,border-color .15s,transform .12s var(--md-ease);
+}
+.home-guide-btn:active,.home-focus-pill:active{transform:scale(.98);background:var(--surface-2)}
+
+/* Animated Gesture Demos inside Usage Guide */
+.guide-demo-card{
+  background:#0c1016;border:1px solid #222a38;border-radius:18px;
+  padding:14px;display:flex;align-items:center;gap:14px;
+}
+.gdemo-board{
+  position:relative;width:82px;height:82px;flex-shrink:0;border-radius:16px;
+  background:#000;border:1px solid #283142;overflow:hidden;
+}
+.gdemo-center{
+  position:absolute;left:32%;top:32%;width:36%;height:36%;border-radius:7px;
+  background:#121721;border:1px solid #354156;
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#cbd5e1;
+}
+.gdemo-seat-b,.gdemo-seat-l,.gdemo-seat-r,.gdemo-seat-t{
+  position:absolute;background:transparent;border-radius:4px;
+}
+.gdemo-seat-b{left:14%;right:14%;bottom:5%;height:22%}
+.gdemo-seat-l{top:14%;bottom:14%;left:5%;width:22%}
+.gdemo-seat-r{top:14%;bottom:14%;right:5%;width:22%}
+.gdemo-seat-t{left:14%;right:14%;top:5%;height:22%}
+.gdemo-dot{
+  position:absolute;width:14px;height:14px;border-radius:50%;
+  background:#8ab4f8;box-shadow:0 0 10px rgba(138,180,248,.95);
+  transform:translate(-50%,-50%);pointer-events:none;
+}
+@keyframes gTapRiichi{
+  0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.2}
+  25%{transform:translate(-50%,-50%) scale(.78);opacity:1}
+  50%{transform:translate(-50%,-50%) scale(1.1);opacity:.9}
+  75%{opacity:.15}
+}
+@keyframes gRiichiBorder{
+  0%,22%,100%{box-shadow:inset 0 0 0 2px transparent}
+  35%,78%{box-shadow:inset 0 0 0 2.5px #4285F4,0 0 10px rgba(66,133,244,.65)}
+}
+@keyframes gSwipeRon{
+  0%{left:50%;top:82%;opacity:0;transform:translate(-50%,-50%) scale(.8)}
+  15%{left:50%;top:82%;opacity:1;transform:translate(-50%,-50%) scale(1)}
+  68%{left:16%;top:50%;opacity:1;transform:translate(-50%,-50%) scale(1)}
+  85%,100%{left:16%;top:50%;opacity:0;transform:translate(-50%,-50%) scale(1.2)}
+}
+@keyframes gSwipeTsumo{
+  0%{left:50%;top:82%;opacity:0;transform:translate(-50%,-50%) scale(.8)}
+  15%{left:50%;top:82%;opacity:1;transform:translate(-50%,-50%) scale(1)}
+  68%{left:50%;top:50%;opacity:1;transform:translate(-50%,-50%) scale(1)}
+  85%,100%{left:50%;top:50%;opacity:0;transform:translate(-50%,-50%) scale(1.2)}
+}
+@keyframes gLidOpen{
+  0%,30%{opacity:1;transform:scale(1)}
+  40%,85%{opacity:0;transform:scale(.85)}
+  100%{opacity:1;transform:scale(1)}
+}
+@keyframes gDiceShow{
+  0%,32%{opacity:0;transform:scale(.7) rotate(-18deg)}
+  45%,82%{opacity:1;transform:scale(1) rotate(0deg)}
+  100%{opacity:0;transform:scale(.8)}
+}
+@keyframes gOpenGlow{
+  0%,32%,92%,100%{background:transparent}
+  44%,82%{background:rgba(129,201,149,.32)}
+}
+.gdemo-riichi-rim{animation:gRiichiBorder 2.4s ease-in-out infinite}
+.gdemo-dot.tap{left:50%;top:82%;animation:gTapRiichi 2.4s ease-in-out infinite}
+.gdemo-dot.ron{background:#81c995;box-shadow:0 0 10px rgba(129,201,149,.95);animation:gSwipeRon 2.6s ease-in-out infinite}
+.gdemo-dot.tsumo{background:#fdd663;box-shadow:0 0 10px rgba(253,214,99,.95);animation:gSwipeTsumo 2.6s ease-in-out infinite}
+.gdemo-lid-txt{animation:gLidOpen 3.2s ease-in-out infinite}
+.gdemo-dice-mini{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3px;
+  animation:gDiceShow 3.2s ease-in-out infinite;
+}
+.gdemo-die-sq{width:9px;height:9px;border-radius:2px;background:#f8fafc;border:1px solid #94a3b8}
+.gdemo-seat-r.open-demo{animation:gOpenGlow 3.2s ease-in-out infinite}
+.gdemo-text{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:#aeb7c6;line-height:1.45}
+.gdemo-text b{color:#f1f5f9;font-size:15px}
+
+/* Refined Usage Guide Modal */
+.guide-section{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.guide-sec-title{
+  font-size:12px;font-weight:800;letter-spacing:.08em;color:#8ab4f8;
+  text-transform:uppercase;padding-left:2px;
+}
+.guide-list{
+  background:#0e1218;border:1px solid #222a38;border-radius:18px;overflow:hidden;
+}
+.guide-item{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 14px;border-bottom:1px solid #1a212d;font-size:14px;
+}
+.guide-item:last-child{border-bottom:none}
+.guide-key{
+  flex-shrink:0;font-size:12.5px;font-weight:800;color:#e8f0fe;
+  background:#192334;border:1px solid #2a3a55;border-radius:10px;
+  padding:5px 10px;white-space:nowrap;
+}
+.guide-key.green{background:rgba(52,168,83,.14);border-color:rgba(129,201,149,.35);color:#81c995}
+.guide-key.amber{background:rgba(251,188,5,.13);border-color:rgba(253,214,99,.35);color:#fdd663}
+.guide-key.red{background:rgba(234,67,53,.13);border-color:rgba(242,139,130,.35);color:#f28b82}
+.guide-desc{color:#c9d1de;text-align:right;line-height:1.4;font-weight:600}
+.guide-note{
+  background:#0e1218;border:1px solid #222a38;border-radius:16px;
+  padding:12px 14px;font-size:13.5px;color:#aeb7c6;line-height:1.6;
+}
+.guide-note b{color:#e8eaed}
 
 .wind-orbiter-inner.on-yellow{color:#ffe082;text-shadow:0 2px 6px rgba(0,0,0,.8)}
 .wind-orbiter.dealer-east .wind-orbiter-inner.on-red{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}
@@ -461,11 +714,13 @@ details.info-fold .fold-body{
 .fu-result-detail{font-size:15px;color:#c3c8d2;line-height:1.45}
 .fu-result-num{font-size:34px;font-weight:900;color:#8ab4f8;white-space:nowrap}
 .fu-group-label{font-size:16px;color:#d6dae0;font-weight:700;margin:4px 0 -4px}
-.fu-counter-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.fu-counter-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fu-counter-item{
-  background:var(--surface-2);border:1px solid #303a4f;border-radius:18px;
-  padding:6px;display:grid;grid-template-columns:86px 1fr 86px;align-items:center;gap:8px;
+  background:var(--surface-2);border:1px solid #303a4f;border-radius:16px;
+  padding:5px;display:grid;grid-template-columns:1fr 44px 1fr;align-items:center;gap:4px;
 }
+.fu-center-top.is-count{color:#8ab4f8;font-size:19px;font-weight:900}
+.fu-counter-item.kind-term .fu-center-top.is-count{color:#fdd663}
 .fu-counter-item.kind-term{
   background:#2f2409;border-color:#7c5e12;
 }
@@ -473,16 +728,16 @@ details.info-fold .fold-body{
 .fu-counter-item.has-val.kind-term{background:#47350a;border-color:var(--g-yellow)}
 .fu-center-info{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;line-height:1.2;gap:2px;
+  text-align:center;line-height:1.18;gap:2px;min-width:0;
 }
-.fu-center-top{font-size:17px;font-weight:800;color:#f5f7fa;white-space:nowrap}
-.fu-center-top .fu-cnt{color:#8ab4f8;margin-right:5px;font-size:19px;font-weight:900}
+.fu-center-top{font-size:13.5px;font-weight:800;color:#f5f7fa;white-space:nowrap}
+.fu-center-top .fu-cnt{color:#8ab4f8;margin-right:3px;font-size:15px;font-weight:900}
 .fu-counter-item.kind-term .fu-center-top .fu-cnt{color:#fdd663}
-.fu-center-pts{font-size:14px;font-weight:700;color:#a8b1c0}
+.fu-center-pts{font-size:12px;font-weight:700;color:#a8b1c0}
 .fu-counter-item.kind-term .fu-center-pts{color:#fdd663}
 .fu-cbtn{
-  width:100%;height:54px;border-radius:14px;background:var(--surface-3);border:1px solid #3e4a63;
-  color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;
+  width:100%;height:46px;border-radius:12px;background:var(--surface-3);border:1px solid #3e4a63;
+  color:#fff;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center;
   transition:background .1s,transform .1s;
 }
 .fu-counter-item.kind-term .fu-cbtn{background:#46350c;border-color:#8a6a18;color:#ffe082}
@@ -533,6 +788,59 @@ details.info-fold .fold-body{
   z-index:95;box-shadow:0 8px 28px rgba(0,0,0,.72);
   animation:fadeIn .15s var(--md-ease);pointer-events:none;white-space:nowrap;
 }
+
+/* Subjective Orientation for Gesture-Triggered Han/Fu Modals */
+.overlay.orient-1 .sheet{transform:rotate(-90deg);width:min(88dvh,470px);max-height:min(92vw,470px)}
+.overlay.orient-2 .sheet{transform:rotate(180deg)}
+.overlay.orient-3 .sheet{transform:rotate(90deg);width:min(88dvh,470px);max-height:min(92vw,470px)}
+
+/* Keep fade-in animation compatible with rotated sheet */
+@keyframes modalPopRot0{from{opacity:0}to{opacity:1}}
+.overlay.orient-1 .sheet,
+.overlay.orient-2 .sheet,
+.overlay.orient-3 .sheet{animation:modalPopRot0 .18s ease both}
+
+/* Electronic Dice & MB Helper */
+.dice-stage{
+  display:flex;align-items:center;justify-content:center;gap:22px;
+  padding:20px 12px;background:#0b0e14;border:1px solid #262e3e;border-radius:22px;
+  cursor:pointer;transition:transform .12s,border-color .15s;
+}
+.dice-stage:active{transform:scale(.96);border-color:var(--g-blue)}
+.die-face{
+  width:84px;height:84px;border-radius:20px;background:#f8fafc;
+  box-shadow:0 8px 24px rgba(0,0,0,.6), inset 0 -3px 0 #cbd5e1;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+  padding:12px;gap:4px;align-items:center;justify-items:center;
+  transition:transform .18s var(--md-ease);
+}
+.die-face.rolling{transform:rotate(18deg) scale(0.92)}
+.die-pip{width:14px;height:14px;border-radius:50%;background:#1e293b}
+.die-pip.red{background:#EA4335;width:16px;height:16px}
+.dice-sum-box{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 16px;background:var(--surface-2);border:1px solid #2f3849;border-radius:18px;
+}
+.dice-sum-val{font-size:28px;font-weight:900;color:#8ab4f8;font-variant-numeric:tabular-nums}
+.dice-dir-val{font-size:18px;font-weight:800;color:#fdd663}
+
+.mb-box{
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:18px;background:#0b0e14;border:1px solid #262e3e;border-radius:22px;
+  cursor:pointer;
+}
+.mb-box:active{border-color:var(--g-blue)}
+.mb-num{font-size:64px;font-weight:900;line-height:1;color:#8ab4f8;font-variant-numeric:tabular-nums}
+.mb-dir-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:210px;
+}
+.mb-cell{
+  padding:10px 4px;border-radius:12px;background:#151923;border:1px solid #262e3e;
+  text-align:center;font-size:15px;font-weight:800;color:#64748b;
+}
+.mb-cell.active{background:rgba(66,133,244,.22);border-color:var(--g-blue);color:#fff}
+.mb-cell.center{background:transparent;border-color:transparent;font-size:13px;color:#64748b;display:flex;align-items:center;justify-content:center}
+.mb-cell.spacer{background:transparent;border:none}
 </style>
 </head>
 <body>
@@ -601,6 +909,17 @@ details.info-fold .fold-body{
     </div>
   </div>
 
+  <div class="home-toolbar">
+    <div class="home-focus-pill" id="home-focus-toggle" role="switch" aria-checked="false" tabindex="0">
+      <div class="hf-meta">
+        <span>专注模式</span>
+        <span class="hf-sub">手势操作 · 精简底栏</span>
+      </div>
+      <div class="switch" id="home-focus-switch"></div>
+    </div>
+    <button id="btn-open-guide" class="home-guide-btn">使用指南</button>
+  </div>
+
   <button id="btn-open-history" class="history-entry-btn">
     <span>历史对局记录</span>
     <span class="sub" id="history-count-label">0 场 ›</span>
@@ -622,6 +941,7 @@ details.info-fold .fold-body{
     <div class="board" id="board">
       <div class="seat seat-top" data-slot="2">
         <canvas class="riichi-nebula" data-nebula="2"></canvas>
+        <div class="seat-rim-bands"></div>
         <div class="seat-inner">
           <div class="name"></div>
           <div class="score"></div>
@@ -630,6 +950,7 @@ details.info-fold .fold-body{
       </div>
       <div class="seat seat-right" data-slot="1">
         <canvas class="riichi-nebula" data-nebula="1"></canvas>
+        <div class="seat-rim-bands"></div>
         <div class="seat-inner">
           <div class="name"></div>
           <div class="score"></div>
@@ -638,6 +959,7 @@ details.info-fold .fold-body{
       </div>
       <div class="seat seat-bottom" data-slot="0">
         <canvas class="riichi-nebula" data-nebula="0"></canvas>
+        <div class="seat-rim-bands"></div>
         <div class="seat-inner">
           <div class="name"></div>
           <div class="score"></div>
@@ -646,6 +968,7 @@ details.info-fold .fold-body{
       </div>
       <div class="seat seat-left" data-slot="3">
         <canvas class="riichi-nebula" data-nebula="3"></canvas>
+        <div class="seat-rim-bands"></div>
         <div class="seat-inner">
           <div class="name"></div>
           <div class="score"></div>
@@ -653,6 +976,12 @@ details.info-fold .fold-body{
         </div>
       </div>
 
+      <svg class="board-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="0" y1="0" x2="32" y2="32" stroke="#1b2230" stroke-width="0.35"/>
+        <line x1="100" y1="0" x2="68" y2="32" stroke="#1b2230" stroke-width="0.35"/>
+        <line x1="0" y1="100" x2="32" y2="68" stroke="#1b2230" stroke-width="0.35"/>
+        <line x1="100" y1="100" x2="68" y2="68" stroke="#1b2230" stroke-width="0.35"/>
+      </svg>
       <div class="wind-orbit-layer" id="wind-orbit-layer"></div>
 
       <div class="center-box" id="center-box">
@@ -667,6 +996,15 @@ details.info-fold .fold-body{
             <svg class="stick-svg" viewBox="0 0 60 14"><rect x="1" y="1" width="58" height="12" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/><g fill="#1e293b"><circle cx="22" cy="5" r="1.4"/><circle cx="27" cy="5" r="1.4"/><circle cx="33" cy="5" r="1.4"/><circle cx="38" cy="5" r="1.4"/><circle cx="22" cy="9" r="1.4"/><circle cx="27" cy="9" r="1.4"/><circle cx="33" cy="9" r="1.4"/><circle cx="38" cy="9" r="1.4"/></g></svg>
             <span id="center-honba">0</span>
           </div>
+        </div>
+        <div class="center-dice-view hidden" id="center-dice-view">
+          <div class="center-dice-pair" id="center-dice-pair"></div>
+          <div class="center-lid-hint">短按关 · 长按重摇</div>
+        </div>
+        <div class="center-mb-view hidden" id="center-mb-view">
+          <div class="center-mb-num" id="center-mb-num">0</div>
+          <div class="center-mb-tag">MB 跳牌</div>
+          <div class="center-lid-hint">短按关 · 长按重抽</div>
         </div>
       </div>
 
@@ -687,6 +1025,8 @@ details.info-fold .fold-body{
       </div>
       <div class="util-grid">
         <button class="util-btn" id="btn-undo">↶ 撤销</button>
+        <button class="util-btn focus-only-btn" id="btn-draw-focus">流局</button>
+        <button class="util-btn focus-only-btn" id="btn-chombo-focus">诈胡</button>
         <button class="util-btn" id="btn-adjust">高级调节</button>
         <button class="util-btn" id="btn-finish">终局结算</button>
       </div>
@@ -790,7 +1130,8 @@ const DEFAULT_RULES = {
     leftoverPotRule: 'to_top',   // 'to_top' | 'void'
     tieBreakMode: 'seat',        // 'seat' | 'split'
     chomboPtPenalty: 20,         // 错和罚 PT 默认值
-    riichiFxStyle: 'bokeh',      // 'bokeh'(#3) | 'diagonal'(#5) | 'tide'(#6)
+    riichiFxStyle: 'edge',       // 'edge' | 'bokeh'(#3) | 'diagonal'(#5) | 'tide'(#6)
+    centerTapTool: 'dice',       // 'dice' | 'mb' | 'none'
     ptPreset: 'majsoul',
     ptBaseMode: 'start',
     ptReturnPoints: 25000,
@@ -818,7 +1159,8 @@ const DEFAULT_RULES = {
     leftoverPotRule: 'to_top',
     tieBreakMode: 'seat',
     chomboPtPenalty: 20,
-    riichiFxStyle: 'bokeh',
+    riichiFxStyle: 'edge',
+    centerTapTool: 'dice',
     ptPreset: 'majsoul',
     ptBaseMode: 'start',
     ptReturnPoints: 35000,
@@ -1043,7 +1385,8 @@ function drawParticleWaveForSeat(canvas, slot, t) {
   }
   const ctx = canvas.getContext('2d');
   const pal = PARTICLE_PAL[slot];
-  const style = (G && G.rules && G.rules.riichiFxStyle) || 'bokeh';
+  const style = (G && G.rules && G.rules.riichiFxStyle) || 'edge';
+  if (style === 'edge') return;
   const cloud = getSeatCloud(slot);
 
   ctx.save();
@@ -1239,7 +1582,9 @@ document.getElementById('btn-resume').onclick = () => {
     undoStack = saved.undoStack || [];
     uiMode = 'normal';
     showView('view-table');
+    applyFocusMode();
     buildWindOrbiters();
+    closeCenterLid();
     renderTable();
   }
 };
@@ -1377,26 +1722,13 @@ ${makeSelectHtml('cfg-tie-break', [
         </div>
       </div>
 
-      <div class="field">
-        <label>错和默认罚 PT</label>
-        ${stepperHtml('cfg-chombo-pt', r.chomboPtPenalty, 5, 0)}
-      </div>
-
-      <div class="toggle-row" id="tg-neg-riichi">
-        <span>允许负分立直</span>
-        <div class="switch ${r.allowNegativeRiichi ? 'on' : ''}"></div>
-      </div>
-      <div class="field">
-        <label>立直粒子动效</label>
-        ${makeSelectHtml('cfg-riichi-fx', [
-          { value: 'bokeh', label: '景深散景海浪' },
-          { value: 'diagonal', label: '斜向银河星带' },
-          { value: 'tide', label: '微粒潮汐散点' }
-        ], r.riichiFxStyle || 'bokeh')}
-      </div>
       <div class="toggle-row" id="tg-headbump">
         <span>头跳（仅计逆时针最近和牌家）</span>
         <div class="switch ${r.headBump ? 'on' : ''}"></div>
+      </div>
+      <div class="toggle-row" id="tg-neg-riichi">
+        <span>允许负分立直</span>
+        <div class="switch ${r.allowNegativeRiichi ? 'on' : ''}"></div>
       </div>
       ${mode === 3 ? `
       <div class="toggle-row" id="tg-tsumoloss">
@@ -1404,7 +1736,33 @@ ${makeSelectHtml('cfg-tie-break', [
         <div class="switch ${r.tsumoLoss ? 'on' : ''}"></div>
       </div>` : ''}
 
-      <div class="section-title">PT 结算方案</div>
+      <div class="section-title">界面与动效</div>
+      <div class="field">
+        <label>立直特效</label>
+        ${makeSelectHtml('cfg-riichi-fx', [
+          { value: 'edge', label: '边缘呼吸灯带（默认）' },
+          { value: 'bokeh', label: '景深散景海浪' },
+          { value: 'diagonal', label: '斜向银河星带' },
+          { value: 'tide', label: '微粒潮汐散点' }
+        ], r.riichiFxStyle || 'edge')}
+      </div>
+      <div class="field">
+        <label>单击中央场风工具</label>
+        ${makeSelectHtml('cfg-center-tool', mode === 3 ? [
+          { value: 'dice', label: '电子骰子（真随机）' },
+          { value: 'none', label: '关闭' }
+        ] : [
+          { value: 'dice', label: '电子骰子（真随机）' },
+          { value: 'mb', label: 'MB 开牌辅助（方位 + 0~10）' },
+          { value: 'none', label: '关闭' }
+        ], (mode === 3 && r.centerTapTool === 'mb') ? 'dice' : (r.centerTapTool || 'dice'))}
+      </div>
+
+      <div class="section-title">PT 结算与罚则</div>
+      <div class="field">
+        <label>错和默认罚 PT</label>
+        ${stepperHtml('cfg-chombo-pt', r.chomboPtPenalty, 5, 0)}
+      </div>
       <div class="field">
         <label>方案选择</label>
 ${makeSelectHtml('cfg-pt-preset', Object.entries(presets).map(([k, v]) => ({ value: k, label: v.label })), r.ptPreset)}
@@ -1534,7 +1892,16 @@ ${makeSelectHtml('cfg-pt-round', [
     { value: 'to_top', label: '归一位所有' },
     { value: 'void', label: '作废不计入' }
   ]);
-  bindCustomSelect('cfg-riichi-fx', '立直粒子动效', [
+  bindCustomSelect('cfg-center-tool', '单击中央场风工具', mode === 3 ? [
+    { value: 'dice', label: '电子骰子（真随机）' },
+    { value: 'none', label: '关闭' }
+  ] : [
+    { value: 'dice', label: '电子骰子（真随机）' },
+    { value: 'mb', label: 'MB 开牌辅助（方位 + 0~10）' },
+    { value: 'none', label: '关闭' }
+  ]);
+  bindCustomSelect('cfg-riichi-fx', '立直特效', [
+    { value: 'edge', label: '边缘呼吸灯带（默认）' },
     { value: 'bokeh', label: '景深散景海浪' },
     { value: 'diagonal', label: '斜向银河星带' },
     { value: 'tide', label: '微粒潮汐散点' }
@@ -1647,7 +2014,8 @@ ${makeSelectHtml('cfg-pt-round', [
       leftoverPotRule: document.getElementById('cfg-leftover-pot').value,
       tieBreakMode: document.getElementById('cfg-tie-break').value,
       chomboPtPenalty: Math.max(0, parseInt(document.getElementById('cfg-chombo-pt').value, 10) || 0),
-      riichiFxStyle: document.getElementById('cfg-riichi-fx').value || 'bokeh',
+      riichiFxStyle: document.getElementById('cfg-riichi-fx').value || 'edge',
+      centerTapTool: document.getElementById('cfg-center-tool').value || 'dice',
       ptPreset,
       ptBaseMode: isCustomPt ? document.getElementById('cfg-pt-basemode').value : presetCfg.ptBaseMode,
       ptReturnPoints: isCustomPt ? (parseInt(document.getElementById('cfg-pt-ret').value, 10) || def.topTarget) : presetCfg.ptReturnPoints,
@@ -1798,10 +2166,22 @@ function startNewGame(mode, names, isRandom, rotatedPlayers = null, overrideRule
   };
   undoStack = [];
   uiMode = 'normal';
+  lastDiceState = null;
+  lastMbState = null;
+  pendingRoundReveal = false;
   persistGame();
   showView('view-table');
+  applyFocusMode();
   buildWindOrbiters();
+  closeCenterLid();
   renderTable();
+  if (getActiveCenterTool() !== 'none') {
+    setTimeout(() => {
+      if (G && !document.getElementById('view-table').classList.contains('hidden')) {
+        openCenterLid(true);
+      }
+    }, 180);
+  }
 }
 
 function continueSameWindsRotatedStarter() {
@@ -1861,6 +2241,57 @@ function getPlayerBySlot(slot) {
 }
 
 let diffViewSlot = null;
+let scoreDeltaMap = null; // { [slot]: number } shown briefly after hand settlement
+let scoreDeltaTimer = null;
+let pendingOrientSlot = null; // null = upright (button flow), 0/1/2/3 = rotated to winner (swipe flow)
+
+function showScoreDeltas(beforeScores, afterPlayers, durationMs = 4500) {
+  if (scoreDeltaTimer) { clearTimeout(scoreDeltaTimer); scoreDeltaTimer = null; }
+  const map = {};
+  afterPlayers.forEach((p, idx) => {
+    map[p.slot] = p.score - beforeScores[idx];
+  });
+  scoreDeltaMap = map;
+  if (G && !G.ended) pendingRoundReveal = true;
+  scoreDeltaTimer = setTimeout(() => {
+    scoreDeltaMap = null;
+    scoreDeltaTimer = null;
+    renderTable();
+    if (pendingRoundReveal) {
+      pendingRoundReveal = false;
+      if (G && !G.ended && !document.getElementById('view-table').classList.contains('hidden')) {
+        openCenterLid(true);
+      }
+    }
+  }, durationMs);
+}
+
+function clearScoreDeltas() {
+  if (scoreDeltaTimer) { clearTimeout(scoreDeltaTimer); scoreDeltaTimer = null; }
+  if (scoreDeltaMap) {
+    scoreDeltaMap = null;
+    renderTable();
+    if (pendingRoundReveal) {
+      pendingRoundReveal = false;
+      if (G && !G.ended && !document.getElementById('view-table').classList.contains('hidden')) {
+        openCenterLid(true);
+      }
+    }
+  }
+}
+
+// Cryptographically uniform, completely offline CSPRNG integer in [min, max]
+function cryptoRandInt(min, max) {
+  const range = max - min + 1;
+  if (range <= 1) return min;
+  const limit = Math.floor(256 / range) * range;
+  const buf = new Uint8Array(1);
+  if (window.crypto && window.crypto.getRandomValues) {
+    do { window.crypto.getRandomValues(buf); } while (buf[0] >= limit);
+    return min + (buf[0] % range);
+  }
+  return min + Math.floor(Math.random() * range);
+}
 
 function renderTable() {
   if (!document.getElementById('wind-orbit-layer').children.length) {
@@ -1907,9 +2338,9 @@ function renderTable() {
   const banner = document.getElementById('prompt-banner');
   banner.classList.toggle('alert', isSelecting);
   if (uiMode === 'normal') {
-    banner.textContent = diffViewSlot !== null
-      ? '正在显示点差 · 松手恢复'
-      : '点按立直 · 长按看点差 · 长按场风调节';
+    banner.textContent = scoreDeltaMap !== null
+      ? '点数变动 · 轻触屏幕恢复'
+      : (diffViewSlot !== null ? '正在显示点差 · 松手恢复' : '滑向放铳荣和 · 滑向中央自摸 · 轻触场风骰子');
   } else if (uiMode === 'pick_ron_loser') {
     banner.textContent = '请点击【放铳家】风区';
   } else if (uiMode === 'pick_ron_winner') {
@@ -1953,14 +2384,21 @@ function renderTable() {
 
     const { player } = found;
     el.querySelector('.name').textContent = player.name;
+    const isEdgeFx = ((G && G.rules && G.rules.riichiFxStyle) || 'edge') === 'edge';
     el.classList.toggle('riichi', player.riichi);
+    el.classList.toggle('fx-edge', player.riichi && isEdgeFx);
+    el.classList.toggle('open-highlight', centerMode !== 'round' && centerOpenSlot === slot);
 
     const tagEl = el.querySelector('.badge-tag');
     tagEl.textContent = '立直';
 
     const scoreEl = el.querySelector('.score');
     scoreEl.classList.remove('diff-pos', 'diff-neg', 'diff-zero');
-    if (diffViewSlot !== null) {
+    if (scoreDeltaMap !== null && typeof scoreDeltaMap[slot] === 'number') {
+      const d = scoreDeltaMap[slot];
+      scoreEl.textContent = (d > 0 ? '+' : '') + String(d);
+      scoreEl.classList.add(d > 0 ? 'diff-pos' : d < 0 ? 'diff-neg' : 'diff-zero');
+    } else if (diffViewSlot !== null) {
       const ref = getPlayerBySlot(diffViewSlot);
       if (ref && ref.player.slot !== slot) {
         const diff = player.score - ref.player.score;
@@ -2024,6 +2462,11 @@ boardEl.addEventListener('pointerdown', e => {
   if (e.button && e.button !== 0) return;
   const hit = getSlotFromPoint(e.clientX, e.clientY);
 
+  if (scoreDeltaMap !== null && uiMode === 'normal') {
+    clearScoreDeltas();
+    return;
+  }
+
   if (hit.type === 'center') {
     if (uiMode === 'pick_ron_more') { settleRon(); return; }
     if (uiMode === 'pick_draw_tenpai') { settleDrawNormal(); return; }
@@ -2035,11 +2478,17 @@ boardEl.addEventListener('pointerdown', e => {
       const timer = setTimeout(() => {
         cBox.classList.remove('pressing');
         if (pointerState && pointerState.isCenter) {
-          pointerState = null;
-          openAdvancedAdjustModal();
+          pointerState.longPressed = true;
+          if (centerMode !== 'round') {
+            openCenterLid(true);
+            if (navigator.vibrate) navigator.vibrate(14);
+          } else {
+            pointerState = null;
+            openAdvancedAdjustModal();
+          }
         }
       }, 420);
-      pointerState = { id: e.pointerId, isCenter: true, timer };
+      pointerState = { id: e.pointerId, isCenter: true, timer, longPressed: false };
       boardEl.setPointerCapture(e.pointerId);
     }
     return;
@@ -2127,7 +2576,19 @@ function endPointer(e, canceled = false) {
   clearTimeout(pointerState.timer);
   if (pointerState.isCenter) {
     document.getElementById('center-box').classList.remove('pressing');
+    const wasLong = pointerState.longPressed;
     pointerState = null;
+    if (canceled) return;
+    if (wasLong) return;
+    if (centerMode !== 'round') {
+      if (Date.now() - centerOpenedAt < 220) return;
+      closeCenterLid();
+    } else {
+      const tool = getActiveCenterTool();
+      if (tool === 'dice' || tool === 'mb') {
+        openCenterLid(false);
+      }
+    }
     return;
   }
   clearDragTargets();
@@ -2147,10 +2608,13 @@ function endPointer(e, canceled = false) {
   if (st.dragging) {
     const hit = getSlotFromPoint(e.clientX, e.clientY);
     if (hit.type === 'center') {
-      openHanFuModal('tsumo', st.startSlot);
+      pendingOrientSlot = st.startSlot;
+      openHanFuModal('tsumo', st.startSlot, st.startSlot);
     } else if (hit.type === 'seat' && hit.slot !== st.startSlot && getPlayerBySlot(hit.slot)) {
-      pendingRon = { loserSlot: st.startSlot, winners: [] };
-      openHanFuModal('ron', hit.slot);
+      // Reversed swipe: winner swipes toward loser
+      pendingRon = { loserSlot: hit.slot, winners: [] };
+      pendingOrientSlot = st.startSlot;
+      openHanFuModal('ron', st.startSlot, st.startSlot);
     }
     return;
   }
@@ -2194,14 +2658,18 @@ function toggleRiichi(slot) {
 // ==========================================
 document.getElementById('btn-ron').onclick = () => {
   pendingRon = null;
+  pendingOrientSlot = null;
   uiMode = 'pick_ron_loser';
   renderTable();
 };
 document.getElementById('btn-tsumo').onclick = () => {
+  pendingOrientSlot = null;
   uiMode = 'pick_tsumo';
   renderTable();
 };
 document.getElementById('btn-draw').onclick = () => openDrawTypeModal();
+document.getElementById('btn-draw-focus').onclick = () => openDrawTypeModal();
+document.getElementById('btn-chombo-focus').onclick = () => document.getElementById('btn-chombo').click();
 document.getElementById('btn-chombo').onclick = () => {
   uiMode = 'pick_chombo';
   renderTable();
@@ -2242,7 +2710,7 @@ document.getElementById('btn-ng-stay').onclick = () => {
 };
 document.getElementById('btn-undo').onclick = performUndo;
 document.getElementById('btn-adjust').onclick = () => openAdvancedAdjustModal();
-document.getElementById('btn-back-home').onclick = () => showView('view-home');
+document.getElementById('btn-back-home').onclick = () => { closeCenterLid(); showView('view-home'); };
 document.getElementById('btn-table-rules').onclick = () => openRulesModal(G.mode, true);
 document.getElementById('btn-finish').onclick = () => openConfirmFinishModal();
 
@@ -2253,9 +2721,11 @@ function handleSelectTap(slot) {
     renderTable();
   } else if (uiMode === 'pick_ron_winner' || uiMode === 'pick_ron_more') {
     if (!pendingRon || slot === pendingRon.loserSlot || pendingRon.winners.some(w => w.slot === slot)) return;
-    openHanFuModal('ron', slot);
+    // Follow original trigger orientation (swipe = rotate to winner, button = upright)
+    const orient = pendingOrientSlot !== null ? slot : null;
+    openHanFuModal('ron', slot, orient);
   } else if (uiMode === 'pick_tsumo') {
-    openHanFuModal('tsumo', slot);
+    openHanFuModal('tsumo', slot, null);
   } else if (uiMode === 'pick_chombo') {
     openChomboModal(slot);
   } else if (uiMode === 'pick_draw_tenpai') {
@@ -2284,7 +2754,7 @@ function ceil100(n) {
   return Math.ceil(n / 100) * 100;
 }
 
-function openHanFuModal(type, winnerSlot) {
+function openHanFuModal(type, winnerSlot, orientSlot = null) {
   const { player: winner, idx: winnerIdx } = getPlayerBySlot(winnerSlot);
   const isDealer = winnerIdx === (G.round % G.mode);
   const loserInfo = type === 'ron' ? getPlayerBySlot(pendingRon.loserSlot) : null;
@@ -2293,6 +2763,10 @@ function openHanFuModal(type, winnerSlot) {
   let chosenHan = 0;
 
   const ov = document.getElementById('modal-overlay');
+  ov.classList.remove('orient-1', 'orient-2', 'orient-3');
+  if (orientSlot === 1 || orientSlot === 2 || orientSlot === 3) {
+    ov.classList.add(`orient-${orientSlot}`);
+  }
 
   function renderStep() {
     if (step === 'han') {
@@ -2303,15 +2777,20 @@ function openHanFuModal(type, winnerSlot) {
             <button class="icon-pill" id="m-close">取消</button>
           </h2>
           ${loserInfo ? `<div class="sub">放铳家：${escapeHtml(loserInfo.player.name)} · 点击番数直接算点或选符</div>` : `<div class="sub">点击番数直接算点或选符</div>`}
-          <div class="chip-row cols-2">
-            ${[1, 2, 3, 4].map(h => `<button class="chip" style="padding:20px 4px;font-size:21px" data-han="${h}">${h}番</button>`).join('')}
+          <div class="chip-row cols-3">
+            <button class="chip" style="padding:18px 4px;font-size:20px" data-han="1">1番</button>
+            <button class="chip" style="padding:18px 4px;font-size:20px" data-han="2">2番</button>
+            <button class="chip" style="padding:18px 4px;font-size:20px" data-han="3">3番</button>
           </div>
-          <div class="chip-row cols-5">
-            <button class="chip" data-han="5">满贯</button>
-            <button class="chip" data-han="6">跳满</button>
-            <button class="chip" data-han="8">倍满</button>
-            <button class="chip" data-han="11">三倍满</button>
-            <button class="chip warn" data-han="13">役满</button>
+          <div class="chip-row cols-3 han-row-mid">
+            <button class="chip" style="padding:20px 4px;font-size:21px" data-han="4">4番</button>
+            <button class="chip han-mangan" style="padding:20px 4px;font-size:21px" data-han="5">满贯</button>
+            <button class="chip" style="padding:20px 4px;font-size:21px" data-han="6">跳满</button>
+          </div>
+          <div class="chip-row cols-3">
+            <button class="chip" style="padding:18px 4px;font-size:19px" data-han="8">倍满</button>
+            <button class="chip" style="padding:18px 4px;font-size:19px" data-han="11">三倍满</button>
+            <button class="chip warn" style="padding:18px 4px;font-size:19px" data-han="13">役满</button>
           </div>
         </div>
       `;
@@ -2337,13 +2816,13 @@ function openHanFuModal(type, winnerSlot) {
             <button class="icon-pill" id="m-back">← 重选番</button>
           </h2>
           <div class="sub">点击符数立即完成本家录入</div>
-          <div class="chip-row cols-5">
-            ${[20, 25, 30, 40, 50].map(f => `<button class="chip" style="padding:18px 2px;font-size:18px" data-fu="${f}">${f}符</button>`).join('')}
+          <div class="chip-row cols-4 fu-row-common">
+            ${[20, 25, 30, 40].map(f => `<button class="chip" data-fu="${f}">${f}</button>`).join('')}
           </div>
-          <div class="chip-row cols-6">
-            ${[60, 70, 80, 90, 100, 110].map(f => `<button class="chip" style="padding:16px 2px;font-size:16px" data-fu="${f}">${f}符</button>`).join('')}
+          <div class="chip-row cols-7 fu-row-rare">
+            ${[50, 60, 70, 80, 90, 100, 110].map(f => `<button class="chip" data-fu="${f}">${f}</button>`).join('')}
           </div>
-          <button class="fu-calc-btn" id="btn-open-fu-calc">🧮 辅助算符（副底 + 面子 + 雀头 + 听牌）</button>
+          <button class="fu-calc-btn" id="btn-open-fu-calc">辅助算符</button>
         </div>
       `;
       document.getElementById('m-back').onclick = () => { step = 'han'; renderStep(); };
@@ -2357,14 +2836,14 @@ function openHanFuModal(type, winnerSlot) {
       };
     } else if (step === 'fu_calc') {
       const meldsDef = [
-        { k: 'm_pon_s', label: '中张明刻', val: 2, kind: 'simple' },
-        { k: 'm_pon_t', label: '幺九明刻', val: 4, kind: 'term' },
-        { k: 'm_ank_s', label: '中张暗刻', val: 4, kind: 'simple' },
-        { k: 'm_ank_t', label: '幺九暗刻', val: 8, kind: 'term' },
-        { k: 'm_mkn_s', label: '中张明杠', val: 8, kind: 'simple' },
-        { k: 'm_mkn_t', label: '幺九明杠', val: 16, kind: 'term' },
-        { k: 'm_akn_s', label: '中张暗杠', val: 16, kind: 'simple' },
-        { k: 'm_akn_t', label: '幺九暗杠', val: 32, kind: 'term' }
+        { k: 'm_pon_s', label: '明刻', val: 2, kind: 'simple' },
+        { k: 'm_pon_t', label: '明刻', val: 4, kind: 'term' },
+        { k: 'm_ank_s', label: '暗刻', val: 4, kind: 'simple' },
+        { k: 'm_ank_t', label: '暗刻', val: 8, kind: 'term' },
+        { k: 'm_mkn_s', label: '明杠', val: 8, kind: 'simple' },
+        { k: 'm_mkn_t', label: '明杠', val: 16, kind: 'term' },
+        { k: 'm_akn_s', label: '暗杠', val: 16, kind: 'simple' },
+        { k: 'm_akn_t', label: '暗杠', val: 32, kind: 'term' }
       ];
       const fc = {
         winFu: type === 'tsumo' ? 2 : 10, // 10=门清荣和, 2=自摸, 0=副露荣和
@@ -2381,79 +2860,93 @@ function openHanFuModal(type, winnerSlot) {
         const rounded = Math.min(110, Math.ceil(effectiveRaw / 10) * 10);
         return { meldCount, meldFu, raw, openPinfuFloor, rounded };
       };
-      const renderFuCalc = () => {
-        const { meldCount, meldFu, raw, openPinfuFloor, rounded } = calcTotal();
-        ov.innerHTML = `
-          <div class="sheet">
-            <h2>
-              <span>${chosenHan}番 · 辅助算符</span>
-              <button class="icon-pill" id="fc-back">← 返回选符</button>
-            </h2>
-            <div class="fu-group-label">特别符数（点击直接录入）</div>
-            <div class="chip-row cols-3">
-              <button class="chip warn fu-opt-btn" data-spfu="30">副露平和<br>30符</button>
-              <button class="chip warn fu-opt-btn" data-spfu="20">平和自摸<br>20符</button>
-              <button class="chip warn fu-opt-btn" data-spfu="25">七对子<br>25符</button>
-            </div>
-            <div class="fu-group-label">和牌方式（副底固定 +20符）</div>
-            <div class="chip-row cols-3">
-              <button class="chip fu-opt-btn ${fc.winFu === 10 ? 'active-opt' : ''}" data-winfu="10">门清荣和<br>+10</button>
-              <button class="chip fu-opt-btn ${fc.winFu === 2 ? 'active-opt' : ''}" data-winfu="2">自摸<br>+2</button>
-              <button class="chip fu-opt-btn ${fc.winFu === 0 ? 'active-opt' : ''}" data-winfu="0">副露荣和<br>+0</button>
-            </div>
-            <div class="fu-group-label">刻子 / 杠子（已选 ${meldCount}/4 · <span style="color:#fdd663">金底=幺九</span>）</div>
-            <div class="fu-counter-grid">
-              ${meldsDef.map(m => {
-                const c = fc.counts[m.k];
-                return `
-                  <div class="fu-counter-item kind-${m.kind} ${c > 0 ? 'has-val' : ''}">
-                    <button class="fu-cbtn" data-mk="${m.k}" data-d="-1">−</button>
-                    <div class="fu-center-info">
-                      <div class="fu-center-top"><span class="fu-cnt">${c}</span>${m.label}</div>
-                      <div class="fu-center-pts">+${m.val}符</div>
-                    </div>
-                    <button class="fu-cbtn" data-mk="${m.k}" data-d="1">+</button>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-            <div class="fu-group-label">雀头</div>
-            <div class="chip-row cols-3">
-              <button class="chip fu-opt-btn ${fc.headFu === 0 ? 'active-opt' : ''}" data-headfu="0">数牌/客风<br>+0</button>
-              <button class="chip fu-opt-btn ${fc.headFu === 2 ? 'active-opt' : ''}" data-headfu="2">役牌/风牌<br>+2</button>
-              <button class="chip fu-opt-btn ${fc.headFu === 4 ? 'active-opt' : ''}" data-headfu="4">连风雀头<br>+4</button>
-            </div>
-            <div class="fu-group-label">听牌型</div>
-            <div class="chip-row cols-2">
-              <button class="chip fu-opt-btn ${fc.waitFu === 0 ? 'active-opt' : ''}" data-waitfu="0">两面/双碰 (+0)</button>
-              <button class="chip fu-opt-btn ${fc.waitFu === 2 ? 'active-opt' : ''}" data-waitfu="2">嵌/边/单骑 (+2)</button>
-            </div>
-            <div class="fu-result-bar">
-              <div class="fu-result-detail">
-                20 + ${fc.winFu} + ${meldFu} + ${fc.headFu} + ${fc.waitFu} = ${raw}符<br>
-                ${openPinfuFloor ? '副露平和型荣和记 30符' : (raw > 110 ? '封顶记 110符' : '十位切上后')}
-              </div>
-              <div class="fu-result-num">${rounded}符</div>
-            </div>
-            <button class="btn-primary" id="fc-confirm">确认使用 ${rounded} 符</button>
+      ov.innerHTML = `
+        <div class="sheet">
+          <h2>
+            <span>${chosenHan}番 · 辅助算符</span>
+            <button class="icon-pill" id="fc-back">← 返回选符</button>
+          </h2>
+          <div class="fu-group-label">特别符数（点击直接录入）</div>
+          <div class="chip-row cols-3">
+            <button class="chip warn fu-opt-btn" data-spfu="30">副露平和<br>30符</button>
+            <button class="chip warn fu-opt-btn" data-spfu="20">平和自摸<br>20符</button>
+            <button class="chip warn fu-opt-btn" data-spfu="25">七对子<br>25符</button>
           </div>
-        `;
-        document.getElementById('fc-back').onclick = () => { step = 'fu'; renderStep(); };
-        document.querySelectorAll('[data-spfu]').forEach(b => b.onclick = () => confirmHand(chosenHan, Number(b.dataset.spfu), 0));
-        document.querySelectorAll('[data-winfu]').forEach(b => b.onclick = () => { fc.winFu = Number(b.dataset.winfu); renderFuCalc(); });
-        document.querySelectorAll('[data-headfu]').forEach(b => b.onclick = () => { fc.headFu = Number(b.dataset.headfu); renderFuCalc(); });
-        document.querySelectorAll('[data-waitfu]').forEach(b => b.onclick = () => { fc.waitFu = Number(b.dataset.waitfu); renderFuCalc(); });
-        document.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => {
-          const mk = b.dataset.mk;
-          const d = Number(b.dataset.d);
-          const curTotal = Object.values(fc.counts).reduce((a, x) => a + x, 0);
-          if (d > 0 && curTotal >= 4) { showToast('最多只能计 4 组面子'); return; }
-          fc.counts[mk] = Math.max(0, fc.counts[mk] + d);
-          renderFuCalc();
+          <div class="fu-group-label">和牌方式（副底固定 +20符）</div>
+          <div class="chip-row cols-3">
+            <button class="chip fu-opt-btn" data-winfu="10">门清荣和<br>+10</button>
+            <button class="chip fu-opt-btn" data-winfu="2">自摸<br>+2</button>
+            <button class="chip fu-opt-btn" data-winfu="0">副露荣和<br>+0</button>
+          </div>
+          <div class="fu-group-label">刻子 / 杠子（已选 <span id="fc-meld-count">0</span>/4 · 灰底=中张 · <span style="color:#fdd663">金底=幺九</span>）</div>
+          <div class="fu-counter-grid">
+            ${meldsDef.map(m => `
+              <div class="fu-counter-item kind-${m.kind}" data-mrow="${m.k}">
+                <button type="button" class="fu-cbtn" data-mk="${m.k}" data-d="-1">−</button>
+                <div class="fu-center-info">
+                  <div class="fu-center-top" data-mcnt="${m.k}">${m.label}</div>
+                  <div class="fu-center-pts">+${m.val}</div>
+                </div>
+                <button type="button" class="fu-cbtn" data-mk="${m.k}" data-d="1">+</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="fu-group-label">雀头</div>
+          <div class="chip-row cols-3">
+            <button class="chip fu-opt-btn" data-headfu="0">数牌/客风<br>+0</button>
+            <button class="chip fu-opt-btn" data-headfu="2">役牌/风牌<br>+2</button>
+            <button class="chip fu-opt-btn" data-headfu="4">连风雀头<br>+4</button>
+          </div>
+          <div class="fu-group-label">听牌型</div>
+          <div class="chip-row cols-2">
+            <button class="chip fu-opt-btn" data-waitfu="0">两面/双碰 (+0)</button>
+            <button class="chip fu-opt-btn" data-waitfu="2">嵌/边/单骑 (+2)</button>
+          </div>
+          <div class="fu-result-bar">
+            <div class="fu-result-detail" id="fc-result-detail"></div>
+            <div class="fu-result-num" id="fc-result-num">30符</div>
+          </div>
+          <button class="btn-primary" id="fc-confirm">确认使用 30 符</button>
+        </div>
+      `;
+
+      const updateFuCalcUI = () => {
+        const { meldCount, meldFu, raw, openPinfuFloor, rounded } = calcTotal();
+        ov.querySelectorAll('[data-winfu]').forEach(b => b.classList.toggle('active-opt', Number(b.dataset.winfu) === fc.winFu));
+        ov.querySelectorAll('[data-headfu]').forEach(b => b.classList.toggle('active-opt', Number(b.dataset.headfu) === fc.headFu));
+        ov.querySelectorAll('[data-waitfu]').forEach(b => b.classList.toggle('active-opt', Number(b.dataset.waitfu) === fc.waitFu));
+        document.getElementById('fc-meld-count').textContent = String(meldCount);
+        meldsDef.forEach(m => {
+          const c = fc.counts[m.k];
+          const row = ov.querySelector(`[data-mrow="${m.k}"]`);
+          const cnt = ov.querySelector(`[data-mcnt="${m.k}"]`);
+          if (row) row.classList.toggle('has-val', c > 0);
+          if (cnt) {
+            cnt.textContent = c > 0 ? `×${c}` : m.label;
+            cnt.classList.toggle('is-count', c > 0);
+          }
         });
-        document.getElementById('fc-confirm').onclick = () => confirmHand(chosenHan, rounded, 0);
+        document.getElementById('fc-result-detail').innerHTML =
+          `20 + ${fc.winFu} + ${meldFu} + ${fc.headFu} + ${fc.waitFu} = ${raw}符<br>${openPinfuFloor ? '副露平和型荣和记 30符' : (raw > 110 ? '封顶记 110符' : '十位切上后')}`;
+        document.getElementById('fc-result-num').textContent = `${rounded}符`;
+        document.getElementById('fc-confirm').textContent = `确认使用 ${rounded} 符`;
       };
-      renderFuCalc();
+
+      document.getElementById('fc-back').onclick = () => { step = 'fu'; renderStep(); };
+      ov.querySelectorAll('[data-spfu]').forEach(b => b.onclick = () => confirmHand(chosenHan, Number(b.dataset.spfu), 0));
+      ov.querySelectorAll('[data-winfu]').forEach(b => b.onclick = () => { fc.winFu = Number(b.dataset.winfu); updateFuCalcUI(); });
+      ov.querySelectorAll('[data-headfu]').forEach(b => b.onclick = () => { fc.headFu = Number(b.dataset.headfu); updateFuCalcUI(); });
+      ov.querySelectorAll('[data-waitfu]').forEach(b => b.onclick = () => { fc.waitFu = Number(b.dataset.waitfu); updateFuCalcUI(); });
+      ov.querySelectorAll('[data-mk]').forEach(b => b.onclick = () => {
+        const mk = b.dataset.mk;
+        const d = Number(b.dataset.d);
+        const curTotal = Object.values(fc.counts).reduce((a, x) => a + x, 0);
+        if (d > 0 && curTotal >= 4) { showToast('最多只能计 4 组面子'); return; }
+        fc.counts[mk] = Math.max(0, fc.counts[mk] + d);
+        updateFuCalcUI();
+      });
+      document.getElementById('fc-confirm').onclick = () => confirmHand(chosenHan, calcTotal().rounded, 0);
+      updateFuCalcUI();
     } else if (step === 'yakuman') {
       ov.innerHTML = `
         <div class="sheet">
@@ -2523,6 +3016,7 @@ function getCounterclockwiseOrder(startSlot) {
 
 function settleRon() {
   pushUndo();
+  const beforeScores = G.players.map(p => p.score);
   const loser = getPlayerBySlot(pendingRon.loserSlot).player;
   const ccw = getCounterclockwiseOrder(pendingRon.loserSlot);
   const headSlot = ccw.find(s => pendingRon.winners.some(w => w.slot === s));
@@ -2562,11 +3056,13 @@ function settleRon() {
 
   pendingRon = null;
   uiMode = 'normal';
+  showScoreDeltas(beforeScores, G.players);
   finalizeHand(roundLabel, { dealerStay, prevRound, dealerIdx, isVoidReplay: false });
 }
 
 function settleTsumo(winnerSlot, han, fu, yakuman) {
   pushUndo();
+  const beforeScores = G.players.map(p => p.score);
   const { player: winP, idx: winIdx } = getPlayerBySlot(winnerSlot);
   const prevRound = G.round;
   const dealerIdx = prevRound % G.mode;
@@ -2599,6 +3095,7 @@ function settleTsumo(winnerSlot, han, fu, yakuman) {
   }
 
   uiMode = 'normal';
+  showScoreDeltas(beforeScores, G.players);
   finalizeHand(roundLabel, { dealerStay, prevRound, dealerIdx, isVoidReplay: false });
 }
 
@@ -2657,6 +3154,7 @@ function openDrawTypeModal() {
 
 function commitDrawNormal() {
   pushUndo();
+  const beforeScores = G.players.map(p => p.score);
   const roundLabel = `${getRoundTitle()} 流局`;
   const prevRound = G.round;
   const dealerIdx = prevRound % G.mode;
@@ -2687,6 +3185,7 @@ function commitDrawNormal() {
   clearAllRiichi();
   if (!dealerStay) advanceRound();
   uiMode = 'normal';
+  showScoreDeltas(beforeScores, G.players);
   finalizeHand(roundLabel, { dealerStay, prevRound, dealerIdx, isVoidReplay: false });
 }
 
@@ -2722,6 +3221,7 @@ function settleDrawNagashi() {
     return;
   }
   pushUndo();
+  const beforeScores = G.players.map(p => p.score);
   const roundLabel = `${getRoundTitle()} 流局满贯`;
   const prevRound = G.round;
   const dealerIdx = prevRound % G.mode;
@@ -2759,6 +3259,7 @@ function settleDrawNagashi() {
   clearAllRiichi();
   if (!dealerStay) advanceRound();
   uiMode = 'normal';
+  showScoreDeltas(beforeScores, G.players);
   finalizeHand(roundLabel, { dealerStay, prevRound, dealerIdx, isVoidReplay: false });
 }
 
@@ -2772,6 +3273,7 @@ function openChomboModal(offenderSlot) {
 
   function settleC(kind, basePts = 0) {
     pushUndo();
+    const beforeScores = G.players.map(p => p.score);
     const roundLabel = `${getRoundTitle()} 诈胡`;
     let dealerStay = true;
     if (kind === 'pt') {
@@ -2818,6 +3320,7 @@ function openChomboModal(offenderSlot) {
     }
     closeModal();
     uiMode = 'normal';
+    showScoreDeltas(beforeScores, G.players);
     finalizeHand(roundLabel, { dealerStay, prevRound, dealerIdx, isVoidReplay: kind === '3000' || kind === 'pt' });
   }
 
@@ -2885,6 +3388,7 @@ function advanceRound() {
     G.windAngles[k] -= step * 90;
   }
   G.round += 1;
+  pendingRoundReveal = true;
 }
 
 function getRankedWithOrigIdx(gameData = G) {
@@ -2993,7 +3497,7 @@ function finalizeHand(roundLabel, info) {
     saveToHistory(G);
     persistGame();
     renderTable();
-    setTimeout(() => showResultView(G, false), 600);
+    setTimeout(() => showResultView(G, false), 4500);
   } else {
     G.lastFinishAwardedPot = null;
     persistGame();
@@ -3246,6 +3750,142 @@ function openAdvancedAdjustModal() {
   renderAdj();
 }
 
+
+function renderDieHtml(val, rolling = false) {
+  const layouts = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+  const pips = layouts[val] || [4];
+  const isRed = val === 1 || val === 4;
+  return `<div class="die-face ${rolling ? 'rolling' : ''}">${
+    Array.from({ length: 9 }, (_, i) =>
+      pips.includes(i) ? `<span class="die-pip ${isRed ? 'red' : ''}"></span>` : '<span></span>'
+    ).join('')
+  }</div>`;
+}
+
+function openDiceModal() {
+  const ov = document.getElementById('modal-overlay');
+  if (modalCloseTimer) { clearTimeout(modalCloseTimer); modalCloseTimer = null; }
+  const dealerIdx = G.round % G.mode;
+  const dirLabelFromSum = sum => {
+    const offset = (sum - 1) % G.mode;
+    const owner = G.players[(dealerIdx + offset) % G.mode];
+    const windNames = G.mode === 4 ? WINDS_4 : WINDS_3;
+    return `${windNames[offset]}家 (${owner ? owner.name : ''})`;
+  };
+
+  let d1 = cryptoRandInt(1, 6);
+  let d2 = cryptoRandInt(1, 6);
+
+  const renderDice = (rolling = false) => {
+    const sum = d1 + d2;
+    ov.innerHTML = `
+      <div class="sheet">
+        <h2><span>电子骰子</span><button class="icon-pill" id="m-close">关闭</button></h2>
+        <div class="dice-stage" id="dice-reroll">
+          ${renderDieHtml(d1, rolling)}
+          ${renderDieHtml(d2, rolling)}
+        </div>
+        <div class="dice-sum-box">
+          <div>
+            <div style="font-size:13px;color:var(--muted)">合计点数</div>
+            <div class="dice-sum-val">${sum}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:13px;color:var(--muted)">参考开牌方位</div>
+            <div class="dice-dir-val">${escapeHtml(dirLabelFromSum(sum))}</div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-secondary" id="dice-btn-roll">再掷一次</button>
+          <button class="btn-primary" id="dice-btn-done">完成</button>
+        </div>
+      </div>
+    `;
+    const roll = () => {
+      renderDice(true);
+      setTimeout(() => {
+        d1 = cryptoRandInt(1, 6);
+        d2 = cryptoRandInt(1, 6);
+        renderDice(false);
+      }, 150);
+    };
+    document.getElementById('m-close').onclick = () => closeModal();
+    document.getElementById('dice-btn-done').onclick = () => closeModal();
+    document.getElementById('dice-reroll').onclick = roll;
+    document.getElementById('dice-btn-roll').onclick = roll;
+  };
+
+  ov.classList.remove('closing', 'orient-1', 'orient-2', 'orient-3');
+  ov.classList.remove('hidden');
+  armModalShield(ov, 220);
+  renderDice(false);
+}
+
+function openMbModal() {
+  const ov = document.getElementById('modal-overlay');
+  if (modalCloseTimer) { clearTimeout(modalCloseTimer); modalCloseTimer = null; }
+  const activeSlots = getActiveSlots(G.mode, G.emptySlot ?? 2);
+  let chosenSlot = activeSlots[cryptoRandInt(0, activeSlots.length - 1)];
+  let chosenCut = cryptoRandInt(0, 10);
+
+  const renderMb = () => {
+    const ownerInfo = getPlayerBySlot(chosenSlot);
+    const ownerWind = ownerInfo ? (G.mode === 4 ? WINDS_4 : WINDS_3)[(ownerInfo.idx - (G.round % G.mode) + G.mode) % G.mode] : '';
+    const cell = (slot, fallback) => {
+      if (!activeSlots.includes(slot)) return `<div class="mb-cell">空缺</div>`;
+      const isAct = slot === chosenSlot;
+      return `<div class="mb-cell ${isAct ? 'active' : ''}">${isAct ? '开牌' : fallback}</div>`;
+    };
+    ov.innerHTML = `
+      <div class="sheet">
+        <h2><span>MB 配牌开牌辅助</span><button class="icon-pill" id="m-close">关闭</button></h2>
+        <div class="mb-box" id="mb-reroll">
+          <div style="font-size:14px;color:var(--muted)">剩余牌山留叠数（0 ～ 10）</div>
+          <div class="mb-num">${chosenCut}</div>
+          <div class="mb-dir-grid">
+            <div class="mb-cell spacer"></div>
+            ${cell(2, '上方')}
+            <div class="mb-cell spacer"></div>
+            ${cell(3, '左方')}
+            <div class="mb-cell center">风盘</div>
+            ${cell(1, '右方')}
+            <div class="mb-cell spacer"></div>
+            ${cell(0, '下方')}
+            <div class="mb-cell spacer"></div>
+          </div>
+          <div style="font-size:16px;font-weight:800;color:#fdd663">${ownerWind ? `${ownerWind}家 · ` : ''}${SLOT_DIR_LABELS[chosenSlot]}开牌</div>
+        </div>
+        ${G.mode === 3 ? `<div class="hint-text" style="text-align:center">提示：三麻各桌码牌叠数可能不同，此处按 0~10 均匀随机。</div>` : ''}
+        <div class="btn-row">
+          <button class="btn-secondary" id="mb-btn-roll">再随一次</button>
+          <button class="btn-primary" id="mb-btn-done">完成</button>
+        </div>
+      </div>
+    `;
+    const reroll = () => {
+      chosenSlot = activeSlots[cryptoRandInt(0, activeSlots.length - 1)];
+      chosenCut = cryptoRandInt(0, 10);
+      renderMb();
+    };
+    document.getElementById('m-close').onclick = () => closeModal();
+    document.getElementById('mb-btn-done').onclick = () => closeModal();
+    document.getElementById('mb-reroll').onclick = reroll;
+    document.getElementById('mb-btn-roll').onclick = reroll;
+  };
+
+  ov.classList.remove('closing', 'orient-1', 'orient-2', 'orient-3');
+  ov.classList.remove('hidden');
+  armModalShield(ov, 220);
+  renderMb();
+}
+
 function openConfirmFinishModal() {
   const extraMsg = G.pot > 0
     ? (G.rules.leftoverPotRule === 'void' ? `桌上余留场供 ${G.pot} 点将按规则作废。` : `桌上余留场供 ${G.pot} 点将归最终一位所有。`)
@@ -3296,14 +3936,14 @@ function closeModal(immediate = false) {
   if (ov.classList.contains('hidden')) return;
   if (immediate) {
     ov.classList.add('hidden');
-    ov.classList.remove('closing');
+    ov.classList.remove('closing', 'orient-1', 'orient-2', 'orient-3');
     ov.innerHTML = '';
     return;
   }
   ov.classList.add('closing');
   modalCloseTimer = setTimeout(() => {
     ov.classList.add('hidden');
-    ov.classList.remove('closing');
+    ov.classList.remove('closing', 'orient-1', 'orient-2', 'orient-3');
     ov.innerHTML = '';
     modalCloseTimer = null;
   }, 130);
@@ -3481,12 +4121,15 @@ document.getElementById('btn-return-table').onclick = () => {
   }
   G.ended = false;
   G.endReason = '';
+  pendingRoundReveal = false;
   persistGame();
   showView('view-table');
+  applyFocusMode();
   buildWindOrbiters();
+  closeCenterLid();
   renderTable();
 };
-document.getElementById('btn-result-home').onclick = () => showView('view-home');
+document.getElementById('btn-result-home').onclick = () => { closeCenterLid(); showView('view-home'); };
 document.getElementById('btn-continue-game').onclick = continueSameWindsRotatedStarter;
 document.getElementById('btn-hist-back').onclick = () => openHistoryView();
 document.getElementById('btn-hist-delete').onclick = () => {
@@ -3503,11 +4146,238 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
 }
 
+/* ==== Focus Mode, In-Place Dice/MB Lid & Usage Guide (inside IIFE) ==== */
+const FOCUS_KEY = 'rm_focus_mode';
+let focusMode = localStorage.getItem(FOCUS_KEY) === '1';
+let centerMode = 'round';      // 'round' | 'dice' | 'mb'
+let centerOpenSlot = null;     // slot highlighted with static glow
+let centerAutoCloseTimer = null;
+let centerOpenedAt = 0;
+let pendingRoundReveal = false;
+let lastDiceState = null;      // { d1, d2, slot, t1, t2 }
+let lastMbState = null;        // { num, slot }
+
+function applyFocusMode() {
+  const tv = document.getElementById('view-table');
+  if (tv) tv.classList.toggle('focus-mode', focusMode);
+  const sw = document.getElementById('home-focus-switch');
+  if (sw) sw.classList.toggle('on', focusMode);
+  const pill = document.getElementById('home-focus-toggle');
+  if (pill) {
+    pill.setAttribute('aria-checked', focusMode ? 'true' : 'false');
+    pill.classList.toggle('is-on', focusMode);
+  }
+  const finBtn = document.getElementById('btn-finish');
+  if (finBtn) finBtn.textContent = focusMode ? '结算' : '终局结算';
+  const undoBtn = document.getElementById('btn-undo');
+  if (undoBtn) undoBtn.textContent = focusMode ? '撤销' : '↶ 撤销';
+}
+
+function toggleFocusMode() {
+  focusMode = !focusMode;
+  try { localStorage.setItem(FOCUS_KEY, focusMode ? '1' : '0'); } catch (_) {}
+  applyFocusMode();
+}
+
+const focusToggleEl = document.getElementById('home-focus-toggle');
+if (focusToggleEl) {
+  focusToggleEl.onclick = toggleFocusMode;
+  focusToggleEl.onkeydown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleFocusMode(); }
+  };
+}
+
+function getActiveCenterTool() {
+  if (!G || !G.rules) return 'dice';
+  const t = G.rules.centerTapTool || 'dice';
+  if (G.mode === 3 && t === 'mb') return 'dice';
+  return t;
+}
+
+function buildDieSvg(val, leftPct, dy, rot, rolling) {
+  const pipsMap = {
+    1: [[50,50,11,'#e53935']],
+    2: [[28,28,9,'#1f2937'],[72,72,9,'#1f2937']],
+    3: [[28,28,9,'#1f2937'],[50,50,9,'#1f2937'],[72,72,9,'#1f2937']],
+    4: [[28,28,9,'#e53935'],[72,28,9,'#e53935'],[28,72,9,'#e53935'],[72,72,9,'#e53935']],
+    5: [[26,26,8.5,'#1f2937'],[74,26,8.5,'#1f2937'],[50,50,8.5,'#1f2937'],[26,74,8.5,'#1f2937'],[74,74,8.5,'#1f2937']],
+    6: [[29,24,8.2,'#1f2937'],[71,24,8.2,'#1f2937'],[29,50,8.2,'#1f2937'],[71,50,8.2,'#1f2937'],[29,76,8.2,'#1f2937'],[71,76,8.2,'#1f2937']],
+  };
+  const pips = (pipsMap[val] || pipsMap[1])
+    .map(([cx, cy, r, fill]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`).join('');
+  return `<svg class="die-svg${rolling ? ' rolling' : ''}" viewBox="0 0 100 100" style="left:${leftPct}%;--dy:${dy}px;--rot:${rot}deg;transform:translate(-50%,calc(-50% + ${dy}px)) rotate(${rot}deg)">
+    <rect x="4" y="4" width="92" height="92" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+    ${pips}
+  </svg>`;
+}
+
+function getDealerSlotIndex() {
+  if (!G) return 0;
+  return G.round % G.mode;
+}
+
+function computeOpeningSlotByDice(sum) {
+  const dIdx = getDealerSlotIndex();
+  const offset = (sum - 1) % G.mode;
+  const targetIdx = (dIdx + offset) % G.mode;
+  return G.players[targetIdx].slot;
+}
+
+function closeCenterLid() {
+  if (centerAutoCloseTimer) { clearTimeout(centerAutoCloseTimer); centerAutoCloseTimer = null; }
+  centerMode = 'round';
+  centerOpenSlot = null;
+  const rot = document.getElementById('center-rotator');
+  const dv = document.getElementById('center-dice-view');
+  const mv = document.getElementById('center-mb-view');
+  if (rot) rot.classList.remove('hidden');
+  if (dv) dv.classList.add('hidden');
+  if (mv) mv.classList.add('hidden');
+  if (G) renderTable();
+}
+
+function openCenterLid(forceRoll = false) {
+  const tool = getActiveCenterTool();
+  if (tool === 'none' || !G) return;
+
+  if (centerAutoCloseTimer) { clearTimeout(centerAutoCloseTimer); centerAutoCloseTimer = null; }
+  centerOpenedAt = Date.now();
+  const rot = document.getElementById('center-rotator');
+  const dv = document.getElementById('center-dice-view');
+  const mv = document.getElementById('center-mb-view');
+
+  if (tool === 'dice') {
+    if (forceRoll || !lastDiceState) {
+      const d1 = cryptoRandInt(1, 6);
+      const d2 = cryptoRandInt(1, 6);
+      const slot = computeOpeningSlotByDice(d1 + d2);
+      const t1 = { dx: 28 + cryptoRandInt(-2, 2), dy: cryptoRandInt(-8, 4), rot: cryptoRandInt(-16, 10) };
+      const t2 = { dx: 72 + cryptoRandInt(-2, 2), dy: cryptoRandInt(-4, 8), rot: cryptoRandInt(-10, 16) };
+      lastDiceState = { d1, d2, slot, t1, t2 };
+    }
+    centerMode = 'dice';
+    centerOpenSlot = lastDiceState.slot;
+    const pair = document.getElementById('center-dice-pair');
+    if (pair) {
+      const { d1, d2, t1, t2 } = lastDiceState;
+      pair.innerHTML =
+        buildDieSvg(d1, t1.dx, t1.dy, t1.rot, forceRoll) +
+        buildDieSvg(d2, t2.dx, t2.dy, t2.rot, forceRoll);
+    }
+    if (rot) rot.classList.add('hidden');
+    if (mv) mv.classList.add('hidden');
+    if (dv) dv.classList.remove('hidden');
+  } else if (tool === 'mb') {
+    if (forceRoll || !lastMbState) {
+      const num = cryptoRandInt(0, 10);
+      const pIdx = cryptoRandInt(0, G.mode - 1);
+      lastMbState = { num, slot: G.players[pIdx].slot };
+    }
+    centerMode = 'mb';
+    centerOpenSlot = lastMbState.slot;
+    const numEl = document.getElementById('center-mb-num');
+    if (numEl) numEl.textContent = String(lastMbState.num);
+    if (rot) rot.classList.add('hidden');
+    if (dv) dv.classList.add('hidden');
+    if (mv) mv.classList.remove('hidden');
+  }
+
+  renderTable();
+  centerAutoCloseTimer = setTimeout(() => {
+    closeCenterLid();
+  }, 10000);
+}
+
+function openGuideModal() {
+  const ov = document.getElementById('modal-overlay');
+  ov.classList.remove('orient-1', 'orient-2', 'orient-3');
+  ov.innerHTML = `
+    <div class="sheet">
+      <h2>
+        <span>使用指南</span>
+        <button class="icon-pill" id="m-close">关闭</button>
+      </h2>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">手势动画演示</div>
+
+        <div class="guide-demo-card">
+          <div class="gdemo-board">
+            <div class="gdemo-center">东一</div>
+            <div class="gdemo-seat-b gdemo-riichi-rim"></div>
+            <div class="gdemo-dot tap"></div>
+          </div>
+          <div class="gdemo-text">
+            <b>短按自风 · 立直</b>
+            <span>点按某家自风区即可立直（再按取消）；全圈边缘灯带呼吸提示。<b>长按自风</b>可临时查看各家点差。</span>
+          </div>
+        </div>
+
+        <div class="guide-demo-card">
+          <div class="gdemo-board">
+            <div class="gdemo-center">东一</div>
+            <div class="gdemo-dot ron"></div>
+          </div>
+          <div class="gdemo-text">
+            <b>和牌家 → 放铳家 · 荣和</b>
+            <span>从和牌家滑向放铳家触发荣和，卡片自动转向和牌家。记录完一家后可继续点选多响。</span>
+          </div>
+        </div>
+
+        <div class="guide-demo-card">
+          <div class="gdemo-board">
+            <div class="gdemo-center">东一</div>
+            <div class="gdemo-dot tsumo"></div>
+          </div>
+          <div class="gdemo-text">
+            <b>和牌家 → 中央 · 自摸</b>
+            <span>从和牌家直接滑入中央场风框即可录入自摸，省去多一步选人。</span>
+          </div>
+        </div>
+
+        <div class="guide-demo-card">
+          <div class="gdemo-board">
+            <div class="gdemo-seat-r open-demo"></div>
+            <div class="gdemo-center">
+              <span class="gdemo-lid-txt">东一</span>
+              <div class="gdemo-dice-mini"><span class="gdemo-die-sq"></span><span class="gdemo-die-sq"></span></div>
+            </div>
+          </div>
+          <div class="gdemo-text">
+            <b>中央场风盖子 · 骰子 / MB</b>
+            <span>每小局开局自动开盖 10 秒并静光高亮开牌方向。<b>短按</b>开/合盖子；<b>长按</b>在合盖时进高级调节，在开盖时重摇。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-title">模式与实用技巧</div>
+        <div class="guide-note">
+          <div><b>专注模式</b>：主页开启后精简对局界面，底栏仅留 <b>撤销 · 流局 · 诈胡 · 结算</b>，其余全部交给手势。</div>
+          <div style="margin-top:8px"><b>主观旋转</b>：滑动手势触发的选番选符小卡片会自动转向和牌家（适合手机平放桌面）；点击底部按钮则保持正视角。</div>
+          <div style="margin-top:8px"><b>结算点数闪显</b>：每局结算后自风区原地显示 <b>±点数变化</b> 4.5 秒，点按棋盘任意处可提前跳过。</div>
+          <div style="margin-top:8px"><b>三麻与撤销</b>：三麻模式不支持 MB 码牌，空位可调整缺席方位；误操作随时点「撤销」回退。</div>
+        </div>
+      </div>
+    </div>
+  `;
+  ov.classList.remove('hidden');
+  armModalShield(ov, 240);
+  document.getElementById('m-close').onclick = () => closeModal();
+}
+
+const guideBtnEl = document.getElementById('btn-open-guide');
+if (guideBtnEl) guideBtnEl.onclick = openGuideModal;
+
+// Initialize focus mode on load (never auto-open guide!)
+applyFocusMode();
+
 showView('view-home');
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 })();
+
 </script>
 </body>
 </html>
